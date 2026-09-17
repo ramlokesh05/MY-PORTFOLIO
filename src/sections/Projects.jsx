@@ -21,19 +21,18 @@ export default function Projects() {
       image: '/images/ai_deadlock_detector.png',
       renderCode: () => (
         <div className="flex flex-col font-mono text-[10px] md:text-xs leading-relaxed text-white/80 p-2">
-          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">1</span><span className="text-slate-500">PRJ-01: DevOps Learning Portal</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">1</span><span className="text-slate-500">// PRJ-01: DevOps Learning Portal</span></div>
           <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">2</span><span className="text-amber-500">{"{"}</span></div>
           <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">3</span><span>  <span className="text-sky-400">"status"</span>: <span className="text-emerald-400">"continuous-deployment-success"</span>,</span></div>
-          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">4</span><span>  <span className="text-sky-400">"ai_integration"</span>: <span className="text-emerald-400">"active-tutor-agent"</span>,</span></div>
-          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">5</span><span>  <span className="text-sky-400">"notes_board"</span>: <span className="text-emerald-400">"interactive-markdown-canvas"</span>,</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">4</span><span>  <span className="text-sky-400">"ai_tutor"</span>: <span className="text-emerald-400">"active-agent-v2"</span>,</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">5</span><span>  <span className="text-sky-400">"pipeline"</span>: <span className="text-emerald-400">"Docker + Jenkins + Azure"</span>,</span></div>
           <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">6</span><span>  <span className="text-sky-400">"modules"</span>: <span className="text-amber-500">[</span></span></div>
           <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">7</span><span>    <span className="text-emerald-400">"Interactive Quizzes & Practicals"</span>,</span></div>
-          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">8</span><span>    <span className="text-emerald-400">"Containers & Orchestration"</span>,</span></div>
-          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">9</span><span>    <span className="text-emerald-400">"CI/CD Pipeline Simulators"</span></span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">8</span><span>    <span className="text-emerald-400">"Container Orchestration Workflows"</span>,</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">9</span><span>    <span className="text-emerald-400">"CI/CD Build Simulation"</span></span></div>
           <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">10</span><span>  <span className="text-amber-500">]</span>,</span></div>
-          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">11</span><span>  <span className="text-sky-400">"prod_crashes"</span>: <span className="text-orange-400">0</span>,</span></div>
-          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">12</span><span>  <span className="text-sky-400">"verdict"</span>: <span className="text-emerald-400">"Zero downtime learning engine"</span></span></div>
-          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">13</span><span className="text-amber-500">{"}"}</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">11</span><span>  <span className="text-sky-400">"prod_uptime"</span>: <span className="text-orange-400">"99.98%"</span></span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">12</span><span className="text-amber-500">{"}"}</span></div>
         </div>
       )
     },
@@ -41,27 +40,79 @@ export default function Projects() {
       id: 'expense-tracker',
       code: 'PRJ-02',
       title: 'Expense Tracker GUI',
-      subtitle: 'Full Stack Expense Tracker',
+      subtitle: 'Finance & AI Analytics Platform',
       fileName: 'ExpenseTracker.json',
-      description: 'A full stack expense tracker with a user-friendly GUI for managing daily expenses and financial records. Built with React, Node.js, Express.js, and MongoDB.',
+      description: 'A full stack expense tracker with a user-friendly GUI for managing daily expenses, powered by AI analytics, secure MERN backend storage, and real-time updates.',
       complexity: 'Medium',
-      tags: ['React', 'Node.js', 'Express.js', 'MongoDB', 'HTML', 'CSS', 'JavaScript'],
+      tags: ['React', 'Node.js', 'Express.js', 'MongoDB', 'AI Analytics', 'JWT'],
       github: 'https://github.com/ramlokesh05',
       live: '#',
-      image: '/images/student-management.jpg',
+      image: '/images/expense-tracker.jpg',
       renderCode: () => (
         <div className="flex flex-col font-mono text-[10px] md:text-xs leading-relaxed text-white/80 p-2">
-          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">1</span><span className="text-slate-500">PRJ-02: Expense Tracker GUI</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">1</span><span className="text-slate-500">// PRJ-02: Expense Tracker GUI</span></div>
           <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">2</span><span className="text-amber-500">{"{"}</span></div>
           <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">3</span><span>  <span className="text-sky-400">"status"</span>: <span className="text-emerald-400">"production-ready"</span>,</span></div>
-          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">4</span><span>  <span className="text-sky-400">"database"</span>: <span className="text-emerald-400">"MongoDB-Atlas"</span>,</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">4</span><span>  <span className="text-sky-400">"database"</span>: <span className="text-emerald-400">"MongoDB Atlas Cluster"</span>,</span></div>
           <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">5</span><span>  <span className="text-sky-400">"features"</span>: <span className="text-amber-500">[</span></span></div>
-          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">6</span><span>    <span className="text-emerald-400">"Real-time Updates"</span>,</span></div>
-          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">7</span><span>    <span className="text-emerald-400">"Secure JWT Authentication"</span>,</span></div>
-          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">8</span><span>    <span className="text-emerald-400">"AI-powered Financial Analytics"</span></span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">6</span><span>    <span className="text-emerald-400">"Real-time Expense Logging"</span>,</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">7</span><span>    <span className="text-emerald-400">"Secure JWT Token Auth"</span>,</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">8</span><span>    <span className="text-emerald-400">"AI Spending Trends & Budgeting"</span></span></div>
           <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">9</span><span>  <span className="text-amber-500">]</span>,</span></div>
-          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">10</span><span>  <span className="text-sky-400">"responsiveness"</span>: <span className="text-emerald-400">"mobile-first-design"</span></span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">10</span><span>  <span className="text-sky-400">"ui_framework"</span>: <span className="text-emerald-400">"React Responsive Design"</span></span></div>
           <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">11</span><span className="text-amber-500">{"}"}</span></div>
+        </div>
+      )
+    },
+    {
+      id: 'university-management',
+      code: 'PRJ-03',
+      title: 'University Management',
+      subtitle: 'Academic & Records Core Engine',
+      fileName: 'UniversityMS.cpp',
+      description: 'A comprehensive university record management system engineered in C++ with advanced object-oriented design, dynamic memory allocation, and persistent file streaming.',
+      complexity: 'Medium',
+      tags: ['C++', 'OOP', 'Data Structures', 'File I/O', 'Algorithm Design'],
+      github: 'https://github.com/ramlokesh05',
+      live: '#',
+      image: '/images/university_management_system.png',
+      renderCode: () => (
+        <div className="flex flex-col font-mono text-[10px] md:text-xs leading-relaxed text-white/80 p-2">
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">1</span><span className="text-slate-500">// PRJ-03: University Management System</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">2</span><span><span className="text-purple-400">#include</span> <span className="text-amber-300">&lt;iostream&gt;</span></span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">3</span><span><span className="text-purple-400">#include</span> <span className="text-amber-300">&lt;fstream&gt;</span></span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">4</span><span><span className="text-purple-400">class</span> <span className="text-sky-400 font-bold">UniversityRegistry</span> {"{"}</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">5</span><span><span className="text-purple-400">public:</span></span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">6</span><span>  <span className="text-sky-400">void</span> <span className="text-emerald-400">enrollStudent</span>(<span className="text-sky-400">Student</span> s);</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">7</span><span>  <span className="text-sky-400">void</span> <span className="text-emerald-400">generateGradeReport</span>(<span className="text-sky-400">int</span> id);</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">8</span><span>  <span className="text-sky-400">void</span> <span className="text-emerald-400">persistToDisk</span>(<span className="text-amber-300">"records.dat"</span>);</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">9</span><span>{"}"}</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">10</span><span><span className="text-slate-500">// Result: Zero memory leaks, O(log N) lookup</span></span></div>
+        </div>
+      )
+    },
+    {
+      id: 'car-rental',
+      code: 'PRJ-04',
+      title: 'Car Rental Platform',
+      subtitle: 'Vehicle Fleet & Reservation System',
+      fileName: 'CarRentalPlatform.json',
+      description: 'An interactive vehicle rental and booking platform featuring live fleet availability status, dynamic pricing calculator, and seamless reservation workflows.',
+      complexity: 'Medium',
+      tags: ['JavaScript', 'React', 'Node.js', 'Express', 'Tailwind CSS'],
+      github: 'https://github.com/ramlokesh05',
+      live: '#',
+      image: '/images/car-rental.jpg',
+      renderCode: () => (
+        <div className="flex flex-col font-mono text-[10px] md:text-xs leading-relaxed text-white/80 p-2">
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">1</span><span className="text-slate-500">// PRJ-04: Car Rental Platform</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">2</span><span className="text-amber-500">{"{"}</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">3</span><span>  <span className="text-sky-400">"fleet_size"</span>: <span className="text-orange-400">45</span>,</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">4</span><span>  <span className="text-sky-400">"booking_engine"</span>: <span className="text-emerald-400">"instant-confirmation"</span>,</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">5</span><span>  <span className="text-sky-400">"categories"</span>: <span className="text-amber-500">[</span><span className="text-emerald-400">"Sedan"</span>, <span className="text-emerald-400">"SUV"</span>, <span className="text-emerald-400">"Luxury"</span><span className="text-amber-500">]</span>,</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">6</span><span>  <span className="text-sky-400">"payment_gateway"</span>: <span className="text-emerald-400">"verified-escrow"</span>,</span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">7</span><span>  <span className="text-sky-400">"status"</span>: <span className="text-emerald-400">"deployed-active"</span></span></div>
+          <div className="flex"><span className="w-8 text-white/20 text-right pr-3 mr-3 border-r border-white/5 select-none">8</span><span className="text-amber-500">{"}"}</span></div>
         </div>
       )
     }
@@ -71,7 +122,7 @@ export default function Projects() {
   const currentProj = projects[activeProjIdx]
 
   return (
-    <div ref={sectionRef} className="w-full max-w-5xl mx-auto px-6 py-4 relative flex flex-col justify-center min-h-0 flex-1">
+    <div ref={sectionRef} className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 md:py-6 relative flex flex-col justify-start">
 
       {/* ─── SECTION TITLE (Humorous Accent) ─── */}
       <div style={{ marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid rgba(255,255,255,0.1)', position: 'relative' }}>
@@ -107,46 +158,55 @@ export default function Projects() {
             <span className="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]" />
             <span className="w-2.5 h-2.5 rounded-full bg-[#27c93f]" />
           </div>
-          <span className="font-mono text-[9px] text-white/40 uppercase tracking-widest font-bold">
-            ram-lokesh-ide - projects explorer
+          <span className="font-mono text-[9px] text-white/50 uppercase tracking-widest font-bold">
+            ram-lokesh-ide · {currentProj.code} · {currentProj.title}
           </span>
           <div className="w-10" />
         </div>
 
         {/* Outer Split Pane Area */}
-        <div className="flex flex-col md:flex-row w-full divide-y md:divide-y-0 md:divide-x divide-white/10 lg:h-[390px]">
+        <div className="flex flex-col md:flex-row w-full divide-y md:divide-y-0 md:divide-x divide-white/10 lg:h-[420px]">
           
-          {/* LEFT SIDEBAR (File Tree Explorer) */}
-          <div className="w-full md:w-56 flex-shrink-0 bg-[#0b0b0d]/50 flex flex-col p-4 lg:h-full overflow-y-auto no-scrollbar">
-            <div className="font-mono text-[10px] text-white/30 font-bold tracking-widest uppercase mb-3 select-none">
-              Workspace Files
+          {/* LEFT SIDEBAR (File Tree Explorer with readable Project Names) */}
+          <div className="w-full md:w-64 flex-shrink-0 bg-[#0b0b0d]/70 flex flex-col p-3.5 lg:h-full overflow-y-auto no-scrollbar">
+            <div className="font-mono text-[10px] text-white/40 font-bold tracking-widest uppercase mb-2.5 px-1 select-none flex items-center justify-between">
+              <span>Workspace Projects</span>
+              <span className="text-[9px] text-[var(--color-red)] font-bold">{projects.length} Total</span>
             </div>
             
-            {/* File List */}
-            <div className="flex flex-row md:flex-col gap-1 overflow-x-auto md:overflow-x-visible pb-2 md:pb-0 scrollbar-none no-scrollbar">
-              <div className="hidden md:flex items-center gap-1.5 px-2 py-1 text-white/40 font-mono text-[11px] mb-1 select-none">
-                📁 projects
-              </div>
-              
+            {/* Project List with clear titles and codes */}
+            <div className="flex flex-row md:flex-col gap-1.5 overflow-x-auto md:overflow-x-visible pb-2 md:pb-0 scrollbar-none no-scrollbar">
               {projects.map((proj, idx) => {
                 const isActive = idx === activeProjIdx
                 return (
                   <button
                     key={proj.id}
                     onClick={() => setActiveProjIdx(idx)}
-                    className={`flex items-center justify-between px-3 py-2 rounded-lg font-mono text-[11px] border-0 transition-all text-left cursor-pointer whitespace-nowrap md:w-full select-none ${
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg border transition-all text-left cursor-pointer whitespace-nowrap md:whitespace-normal md:w-full select-none ${
                       isActive 
-                        ? 'bg-[var(--color-red)]/15 text-[var(--color-red)] font-bold shadow-inner' 
-                        : 'bg-transparent text-white/60 hover:text-white hover:bg-white/5'
+                        ? 'bg-[var(--color-red)]/15 border-[var(--color-red)]/50 text-white shadow-[0_0_15px_rgba(255,16,42,0.15)]' 
+                        : 'bg-transparent border-transparent text-white/60 hover:text-white hover:bg-white/5 hover:border-white/10'
                     }`}
                   >
-                    <div className="flex items-center gap-2">
-                      <span className="text-[12px] opacity-75">{isActive ? '📝' : '📄'}</span>
-                      <span>{proj.fileName}</span>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-[12px] opacity-80">{isActive ? '📂' : '📄'}</span>
+                      <div className="flex flex-col min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className={`font-mono text-[9px] font-black ${isActive ? 'text-[var(--color-red)]' : 'text-white/40'}`}>
+                            {proj.code}
+                          </span>
+                          <span className="font-bold text-xs text-white truncate max-w-[130px]">
+                            {proj.title}
+                          </span>
+                        </div>
+                        <span className="font-mono text-[9px] text-white/40 truncate">
+                          {proj.fileName}
+                        </span>
+                      </div>
                     </div>
                     {proj.live && proj.live !== '#' && (
-                      <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[8px] font-serif italic select-none ml-2">
-                        <span className="w-1 h-1 rounded-full bg-emerald-400"></span>
+                      <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[8px] font-mono select-none ml-2">
+                        <span className="w-1 h-1 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span>live</span>
                       </span>
                     )}
@@ -162,16 +222,19 @@ export default function Projects() {
             {/* COLUMN 1: Code editor editor area */}
             <div className="flex-1 flex flex-col min-w-0 lg:h-full">
               {/* Tab Header bar */}
-              <div className="bg-[#121215]/60 border-b border-white/5 flex">
+              <div className="bg-[#121215]/60 border-b border-white/5 flex items-center justify-between">
                 <div className="bg-[#16161a] border-r border-white/10 px-4 py-2 flex items-center gap-2 border-t border-t-[var(--color-red)]">
                   <span className="font-mono text-[10px] text-[var(--color-red)] font-bold">📄</span>
-                  <span className="font-mono text-[10px] text-white font-bold">{currentProj.fileName}</span>
+                  <span className="font-mono text-[11px] text-white font-bold">{currentProj.fileName}</span>
+                  <span className="font-mono text-[9px] text-white/40 ml-1">({currentProj.code})</span>
                 </div>
-                <div className="flex-1" />
+                <div className="pr-4 hidden sm:block">
+                  <span className="font-mono text-[9px] text-white/40 uppercase tracking-widest">{currentProj.title}</span>
+                </div>
               </div>
 
               {/* Monospace Code Display */}
-              <div className="p-4 overflow-y-auto flex-1 h-[260px] md:h-auto no-scrollbar">
+              <div className="p-4 overflow-y-auto flex-1 h-[240px] md:h-auto no-scrollbar">
                 {currentProj.renderCode()}
               </div>
             </div>

@@ -103,7 +103,8 @@ export default function Dock({
   distance = 200,
   panelHeight = 68,
   dockHeight = 256,
-  baseItemSize = 50
+  baseItemSize = 50,
+  visible = true
 }) {
   const mouseX = useMotionValue(Infinity);
   const isHovered = useMotionValue(0);
@@ -116,9 +117,20 @@ export default function Dock({
   const height = useSpring(heightRow, spring);
 
   return (
-    <motion.div style={{ height, scrollbarWidth: 'none' }} className="dock-outer">
+    <motion.div
+      style={{
+        height,
+        scrollbarWidth: 'none',
+        opacity: visible ? 1 : 0,
+        transform: visible ? 'translateX(-50%) translateY(0)' : 'translateX(-50%) translateY(120px)',
+        pointerEvents: 'none',
+        transition: 'opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1)',
+      }}
+      className="dock-outer"
+    >
       <motion.div
         onMouseMove={({ pageX }) => {
+          if (!visible) return;
           isHovered.set(1);
           mouseX.set(pageX);
         }}
@@ -127,7 +139,10 @@ export default function Dock({
           mouseX.set(Infinity);
         }}
         className={`dock-panel ${className}`}
-        style={{ height: panelHeight }}
+        style={{
+          height: panelHeight,
+          pointerEvents: visible ? 'auto' : 'none',
+        }}
         role="toolbar"
         aria-label="Application dock"
       >

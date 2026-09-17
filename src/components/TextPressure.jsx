@@ -41,7 +41,8 @@ const TextPressure = ({
   strokeColor = '#FF0000',
   className = '',
 
-  minFontSize = 24
+  minFontSize = 24,
+  textAlign = 'left'
 }) => {
   const containerRef = useRef(null);
   const titleRef = useRef(null);
@@ -58,18 +59,27 @@ const TextPressure = ({
 
   const chars = text.split('');
 
+  const rafRef = useRef(null);
+  const animateRef = useRef(null);
+
   useEffect(() => {
     const handleMouseMove = e => {
       cursorRef.current.x = e.clientX;
       cursorRef.current.y = e.clientY;
+      if (!rafRef.current && animateRef.current) {
+        rafRef.current = requestAnimationFrame(animateRef.current);
+      }
     };
     const handleTouchMove = e => {
       const t = e.touches[0];
       cursorRef.current.x = t.clientX;
       cursorRef.current.y = t.clientY;
+      if (!rafRef.current && animateRef.current) {
+        rafRef.current = requestAnimationFrame(animateRef.current);
+      }
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
     window.addEventListener('touchmove', handleTouchMove, { passive: true });
 
     if (containerRef.current) {
@@ -122,7 +132,6 @@ const TextPressure = ({
   }, [setSize]);
 
   useEffect(() => {
-    let rafId;
     let hasSettled = false;
 
     const animate = () => {
@@ -139,8 +148,8 @@ const TextPressure = ({
         mouseRef.current.y = cursorRef.current.y;
         hasSettled = true;
       } else {
-        // Already settled, skip execution to save CPU/GPU cycles
-        rafId = requestAnimationFrame(animate);
+        // Fully settled, stop RAF to save 100% CPU/GPU cycles
+        rafRef.current = null;
         return;
       }
 
@@ -187,11 +196,17 @@ const TextPressure = ({
         });
       }
 
-      rafId = requestAnimationFrame(animate);
+      rafRef.current = requestAnimationFrame(animate);
     };
 
-    animate();
-    return () => cancelAnimationFrame(rafId);
+    animateRef.current = animate;
+    rafRef.current = requestAnimationFrame(animate);
+
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+      animateRef.current = null;
+    };
   }, [width, weight, italic, alpha]);
 
   const styleElement = useMemo(() => {
@@ -246,9 +261,10 @@ const TextPressure = ({
           fontSize: fontSize,
           lineHeight,
           transform: `scale(1, ${scaleY})`,
-          transformOrigin: 'center top',
+          transformOrigin: textAlign === 'left' ? 'left top' : 'center top',
           margin: 0,
-          textAlign: 'center',
+          padding: 0,
+          textAlign: textAlign,
           userSelect: 'none',
           whiteSpace: 'nowrap',
           fontWeight: 100,
@@ -262,12 +278,14 @@ const TextPressure = ({
             data-char={char}
             style={{
               display: 'inline-block',
+              padding: 0,
+              margin: 0,
               color: stroke ? undefined : textColor,
               textShadow: '0 0 20px rgba(255, 16, 42, 0.2)', // Adding a subtle brutalist glow
               transition: 'font-variation-settings 0.1s ease-out'
             }}
           >
-            {char}
+            {char === ' ' ? '\u00A0' : char}
           </span>
         ))}
       </h1>

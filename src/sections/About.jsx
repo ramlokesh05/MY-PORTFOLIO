@@ -1,12 +1,9 @@
 import { useRef, useState, useEffect } from 'react'
 import { motion, useInView } from 'framer-motion'
-import TiltedCard from '../components/TiltedCard'
-import BlurText from '../components/BlurText'
 
 export default function About() {
   const sectionRef = useRef(null)
-  const isInView = useInView(sectionRef, { once: true, margin: '-100px' })
-  const [grayscaleVal, setGrayscaleVal] = useState(100)
+  const isInView = useInView(sectionRef, { once: true, margin: '-50px' })
   const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
@@ -16,115 +13,175 @@ export default function About() {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  useEffect(() => {
-    const scrollParent = sectionRef.current?.closest('.overflow-y-auto')
-    if (!scrollParent) return
-
-    const handleScroll = () => {
-      if (!sectionRef.current) return
-      const parentRect = scrollParent.getBoundingClientRect()
-      const elementRect = sectionRef.current.getBoundingClientRect()
-
-      const relativeTop = elementRect.top - parentRect.top
-      const containerHeight = parentRect.height
-      const elementHeight = elementRect.height
-
-      const elementCenter = relativeTop + elementHeight / 2
-      const containerCenter = containerHeight / 2
-
-      const distanceFromCenter = Math.abs(elementCenter - containerCenter)
-      const halfContainer = containerHeight / 2.5
-
-      let progress = 1 - (distanceFromCenter / halfContainer)
-      progress = Math.max(0, Math.min(1, progress))
-
-      setGrayscaleVal((1 - progress) * 100)
-    }
-
-    scrollParent.addEventListener('scroll', handleScroll)
-    // Initial run to set the state based on current scroll
-    handleScroll()
-
-    window.addEventListener('resize', handleScroll)
-
-    return () => {
-      scrollParent.removeEventListener('scroll', handleScroll)
-      window.removeEventListener('resize', handleScroll)
-    }
-  }, [])
-
   return (
-    <div ref={sectionRef} className="w-full max-w-5xl mx-auto px-6 py-16 flex flex-col items-center text-center">
-
-      {/* Title (Blur-in Animation) */}
-      <div className="mb-10 w-full flex justify-center">
-        <BlurText
-          text="Who Am I Anyway?"
-          delay={120}
-          animateBy="words"
-          direction="top"
-          stepDuration={0.4}
-          className="font-wide font-black text-[7vw] md:text-[5vw] leading-none tracking-tighter text-[var(--color-fg)] uppercase justify-center"
-        />
+    <div
+      ref={sectionRef}
+      className="w-full max-w-2xl lg:max-w-5xl xl:max-w-6xl flex flex-col justify-center pointer-events-auto py-2"
+    >
+      {/* ─── SECTION HEADER ─── */}
+      <div className="flex flex-col items-start w-full mb-3 md:mb-4">
+        <div className="flex items-center gap-2 mb-1">
+          <span className="w-2 h-2 rounded-full bg-[var(--color-red)] animate-pulse shadow-[0_0_8px_#ff102a]" />
+          <span className="font-mono text-[9px] sm:text-[10px] text-[var(--color-red)] tracking-[0.3em] uppercase drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
+            // 01. DOSSIER &amp; IDENTITY
+          </span>
+        </div>
+        <h2 className="font-wide font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-white tracking-tight uppercase drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]">
+          WHO AM I ANYWAY?
+        </h2>
+        <div className="w-12 md:w-16 h-[2px] bg-[var(--color-red)] mt-1.5 shadow-[0_0_10px_#ff102a]" />
       </div>
 
-      {/* Bio and Photo Grid */}
-      <div className="grid md:grid-cols-5 gap-12 items-center w-full mt-6 text-left">
-        {/* Left: Tilted Card Photo Section */}
+      {/* ─── MAIN DOSSIER LAYOUT (Box-Free, Left-Docked, Maximum 4K Background Visibility) ─── */}
+      <div className="flex flex-col md:flex-row gap-8 md:gap-14 lg:gap-18 items-center md:items-start w-full">
+        
+        {/* ─── LEFT: COMMANDING PHOTO CARD (Slightly Reduced Size) ─── */}
         <motion.div
-          initial={{ opacity: 0, x: -30 }}
+          initial={{ opacity: 0, x: -25 }}
           animate={isInView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-          className="md:col-span-2 flex justify-center w-full"
+          transition={{ duration: 0.55, delay: 0.1, ease: 'easeOut' }}
+          className="flex-shrink-0 flex flex-col items-center md:items-start"
         >
-          <TiltedCard
-            imageSrc="/profile.jpg"
-            altText="Ram Lokesh"
-            captionText="Ram Lokesh | Engineer"
-            containerHeight={isMobile ? "300px" : "380px"}
-            containerWidth={isMobile ? "220px" : "280px"}
-            imageHeight={isMobile ? "300px" : "380px"}
-            imageWidth={isMobile ? "220px" : "280px"}
-            rotateAmplitude={12}
-            scaleOnHover={1.05}
-            showMobileWarning={false}
-            showTooltip
-            imageStyle={{ filter: `grayscale(${grayscaleVal}%)` }}
-          />
+          <div className="relative group">
+            {/* Slightly Reduced Photo Frame */}
+            <div className="w-48 h-64 sm:w-56 sm:h-74 md:w-60 md:h-80 lg:w-66 lg:h-[355px] rounded-2xl overflow-hidden border-2 border-white/30 shadow-[0_16px_50px_rgba(0,0,0,0.95)] transition-all duration-500 group-hover:border-[var(--color-red)] group-hover:shadow-[0_0_36px_rgba(255,16,42,0.6)]">
+              <img
+                src="/profile.jpg"
+                alt="Ram Lokesh"
+                className="w-full h-full object-cover object-center filter grayscale contrast-115 group-hover:grayscale-0 transition-all duration-700 scale-100 group-hover:scale-105"
+              />
+            </div>
+            {/* Live Status Badge */}
+            <div className="absolute -bottom-3 -right-2 bg-black/95 backdrop-blur-md border border-white/20 px-3.5 py-1 rounded-full flex items-center gap-2 shadow-2xl">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span className="font-mono text-[8px] sm:text-[9px] uppercase tracking-widest text-white/90 font-bold">
+                AVAILABLE
+              </span>
+            </div>
+          </div>
+          {/* Portrait Label */}
+          <div className="mt-4 text-center md:text-left">
+            <span className="font-mono text-[11px] sm:text-[12px] text-[var(--color-red)] font-bold tracking-[0.2em] block uppercase">
+              RAM LOKESH
+            </span>
+            <span className="font-mono text-[9px] sm:text-[10px] text-white/60 tracking-wider block mt-0.5 uppercase">
+              DEV / CLOUD ARCHITECT
+            </span>
+          </div>
         </motion.div>
 
-        {/* Right: Bio and Stats */}
+        {/* ─── RIGHT: OPEN CINEMATIC TYPOGRAPHY & LIVE PROJECT METRICS (Shifted Toward Center) ─── */}
         <motion.div
-          initial={{ opacity: 0, x: 30 }}
-          animate={isInView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
-          className="md:col-span-3 flex flex-col items-center md:items-start text-center md:text-left"
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.55, delay: 0.2, ease: 'easeOut' }}
+          className="flex-1 flex flex-col gap-5 w-full text-left pt-1 md:pl-6 lg:pl-10"
         >
-          <p className="font-body text-base md:text-lg text-[var(--color-fg)] leading-relaxed mb-8 opacity-90">
-            I am a Computer Science Engineering student specializing in{" "}
-            <span className="text-[var(--color-red)] font-bold tracking-wide whitespace-nowrap">Cloud Computing</span>,{" "}
-            <span className="text-[var(--color-red)] font-bold tracking-wide">DevOps</span>{" "}
-            orchestration, and backend API development. Previously, I worked as a Software Engineer at{" "}
-            <span className="text-[var(--color-red)] font-bold tracking-wide">Syncgaze</span>.
+          {/* Bio Paragraph (Open Cinematic Typography, Maximum Background Visibility, Centered Balance) */}
+          <p
+            className="font-body text-base sm:text-lg md:text-xl text-white font-medium leading-relaxed max-w-xl"
+            style={{
+              textShadow: '0 2px 8px #000000, 0 0 20px #000000, 0 4px 24px rgba(0,0,0,0.95)'
+            }}
+          >
+            Computer Science Engineering student specializing in{' '}
+            <span
+              className="text-[var(--color-red)] font-bold tracking-wide"
+              style={{ textShadow: '0 0 16px rgba(255,16,42,0.8), 0 2px 6px #000000' }}
+            >
+              Cloud Architecture
+            </span>
+            ,{' '}
+            <span
+              className="text-[var(--color-red)] font-bold tracking-wide"
+              style={{ textShadow: '0 0 16px rgba(255,16,42,0.8), 0 2px 6px #000000' }}
+            >
+              DevOps orchestration
+            </span>
+            , and backend API systems. Dedicated to automating scalable CI/CD pipelines, containerized microservices, and resilient cloud infrastructure.
           </p>
 
-          <div className="flex flex-wrap justify-center md:justify-start gap-8 md:gap-12 w-full mt-4">
-            <div className="flex flex-col items-center md:items-start">
-              <span className="font-mono text-2xl md:text-3xl font-bold text-[var(--color-fg)]">2027</span>
-              <span className="font-mono text-[9px] tracking-widest text-[var(--color-red)] uppercase mt-2">Graduation (Hopefully)</span>
+          {/* Core Focus Domains - Open Inline Badges (Zero Boxes) */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
+            <span
+              className="font-mono text-[9px] sm:text-[10px] text-white/95 tracking-widest uppercase flex items-center gap-2 font-semibold"
+              style={{ textShadow: '0 2px 6px #000000, 0 0 12px #000000' }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-red)] shadow-[0_0_8px_#ff102a]" />
+              CLOUD INFRASTRUCTURE
+            </span>
+            <span className="text-white/30">•</span>
+            <span
+              className="font-mono text-[9px] sm:text-[10px] text-white/95 tracking-widest uppercase flex items-center gap-2 font-semibold"
+              style={{ textShadow: '0 2px 6px #000000, 0 0 12px #000000' }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-red)] shadow-[0_0_8px_#ff102a]" />
+              CI/CD &amp; AUTOMATION
+            </span>
+            <span className="text-white/30">•</span>
+            <span
+              className="font-mono text-[9px] sm:text-[10px] text-white/95 tracking-widest uppercase flex items-center gap-2 font-semibold"
+              style={{ textShadow: '0 2px 6px #000000, 0 0 12px #000000' }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-red)] shadow-[0_0_8px_#ff102a]" />
+              KUBERNETES &amp; APIS
+            </span>
+          </div>
+
+          {/* Metric Readouts (YOE replaced with Live Projects, Pure Typography, Zero Boxes) */}
+          <div className="flex items-center gap-7 sm:gap-11 pt-4">
+            <div className="flex flex-col items-start">
+              <span
+                className="font-mono text-3xl sm:text-4xl md:text-5xl font-black text-white"
+                style={{ textShadow: '0 4px 16px #000000, 0 0 28px #000000' }}
+              >
+                2027
+              </span>
+              <span
+                className="font-mono text-[8px] sm:text-[9px] tracking-[0.25em] text-[var(--color-red)] uppercase font-bold mt-1.5"
+                style={{ textShadow: '0 2px 6px #000000, 0 0 10px rgba(255,16,42,0.6)' }}
+              >
+                GRADUATION
+              </span>
             </div>
-            <div className="flex flex-col items-center md:items-start">
-              <span className="font-mono text-2xl md:text-3xl font-bold text-[var(--color-fg)]">6</span>
-              <span className="font-mono text-[9px] tracking-widest text-[var(--color-red)] uppercase mt-2">Months at Syncgaze</span>
+
+            <div className="w-[1px] h-12 bg-white/30 shadow-[0_0_8px_rgba(0,0,0,0.9)]" />
+
+            <div className="flex flex-col items-start">
+              <span
+                className="font-mono text-3xl sm:text-4xl md:text-5xl font-black text-white"
+                style={{ textShadow: '0 4px 16px #000000, 0 0 28px #000000' }}
+              >
+                4+
+              </span>
+              <span
+                className="font-mono text-[8px] sm:text-[9px] tracking-[0.25em] text-[var(--color-red)] uppercase font-bold mt-1.5"
+                style={{ textShadow: '0 2px 6px #000000, 0 0 10px rgba(255,16,42,0.6)' }}
+              >
+                LIVE PROJECTS
+              </span>
             </div>
-            <div className="flex flex-col items-center md:items-start">
-              <span className="font-mono text-2xl md:text-3xl font-bold text-[var(--color-fg)]">5</span>
-              <span className="font-mono text-[9px] tracking-widest text-[var(--color-red)] uppercase mt-2">Certifications</span>
+
+            <div className="w-[1px] h-12 bg-white/30 shadow-[0_0_8px_rgba(0,0,0,0.9)]" />
+
+            <div className="flex flex-col items-start">
+              <span
+                className="font-mono text-3xl sm:text-4xl md:text-5xl font-black text-white"
+                style={{ textShadow: '0 4px 16px #000000, 0 0 28px #000000' }}
+              >
+                5
+              </span>
+              <span
+                className="font-mono text-[8px] sm:text-[9px] tracking-[0.25em] text-[var(--color-red)] uppercase font-bold mt-1.5"
+                style={{ textShadow: '0 2px 6px #000000, 0 0 10px rgba(255,16,42,0.6)' }}
+              >
+                CERTIFICATIONS
+              </span>
             </div>
           </div>
         </motion.div>
       </div>
-
     </div>
   )
 }

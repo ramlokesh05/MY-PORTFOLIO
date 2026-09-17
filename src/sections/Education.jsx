@@ -42,7 +42,7 @@ export default function Education() {
   const [activeStep, setActiveStep] = useState(2); // Start at B.Tech (index 2)
 
   return (
-    <div className="w-full h-full flex flex-col justify-center max-w-6xl mx-auto px-6 text-[var(--color-fg)]">
+    <div className="w-full min-h-full flex flex-col justify-start max-w-6xl mx-auto px-4 sm:px-6 py-6 md:py-10 text-[var(--color-fg)]">
 
       {/* ─── SECTION HEADER ─── */}
       <motion.div
@@ -80,15 +80,15 @@ export default function Education() {
       <div className="flex flex-col justify-center max-h-[70vh]">
 
         {/* Horizontal Journey Timeline Indicator (Always visible, interactive) */}
-        <div className="relative w-full max-w-3xl mx-auto mb-10 px-4">
-          {/* Background Track Line */}
-          <div className="absolute top-1/2 left-0 right-0 h-[2px] bg-white/10 -translate-y-1/2 z-0" />
-
-          {/* Active Progress Fill */}
-          <div
-            className="absolute top-1/2 left-0 h-[2px] bg-[var(--color-red)] -translate-y-1/2 transition-all duration-500 ease-out z-0"
-            style={{ width: `${(activeStep / (educationDetails.length - 1)) * 100}%` }}
-          />
+        <div className="relative w-full max-w-2xl mx-auto mb-10 px-6">
+          {/* Background Track Line - anchored from center of circle 1 to center of circle 3 */}
+          <div className="absolute top-5 left-11 right-11 h-[2px] -translate-y-1/2 bg-white/10 z-0">
+            {/* Active Progress Fill */}
+            <div
+              className="h-full bg-[var(--color-red)] transition-all duration-500 ease-out shadow-[0_0_10px_rgba(255,16,42,0.6)]"
+              style={{ width: `${(activeStep / (educationDetails.length - 1)) * 100}%` }}
+            />
+          </div>
 
           {/* Interactive Steps */}
           <div className="relative flex justify-between z-10">
@@ -101,20 +101,20 @@ export default function Education() {
                   onClick={() => setActiveStep(idx)}
                   className="flex flex-col items-center focus:outline-none group cursor-pointer bg-transparent border-0 p-0"
                 >
-                  {/* Step Node Circle */}
+                  {/* Step Node Circle (Center is at y = 20px / top-5) */}
                   <div
-                    className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 font-mono text-xs font-bold ${isActive
-                        ? 'border-[var(--color-red)] bg-black text-[var(--color-red)] shadow-[0_0_15px_rgba(255,16,42,0.4)] scale-110'
+                    className={`w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all duration-300 font-mono text-sm font-black select-none ${isActive
+                        ? 'border-[var(--color-red)] bg-black text-[var(--color-red)] shadow-[0_0_18px_rgba(255,16,42,0.6)] scale-110'
                         : isCompleted
-                          ? 'border-[var(--color-red)] bg-[var(--color-red)] text-white'
-                          : 'border-white/20 bg-black/80 text-white/50 group-hover:border-white/40'
+                          ? 'border-[var(--color-red)] bg-[var(--color-red)] text-white shadow-[0_0_10px_rgba(255,16,42,0.3)]'
+                          : 'border-white/20 bg-[#0c0508] text-white/50 group-hover:border-white/50 group-hover:text-white'
                       }`}
                   >
                     {idx + 1}
                   </div>
                   {/* Step Label/Year */}
                   <span
-                    className={`mt-2 font-mono text-[9px] md:text-[10px] tracking-wider uppercase transition-colors duration-300 ${isActive ? 'text-[var(--color-red)] font-bold' : 'text-white/60'
+                    className={`mt-2 font-mono text-[10px] md:text-[11px] tracking-wider uppercase transition-colors duration-300 ${isActive ? 'text-[var(--color-red)] font-black' : 'text-white/60 group-hover:text-white'
                       }`}
                   >
                     {edu.year.includes('Expected') ? '2027' : edu.year.includes('Completed') ? '2021' : edu.year.split(' — ')[1] || edu.year}
@@ -133,37 +133,43 @@ export default function Education() {
               <div
                 key={idx}
                 onClick={() => setActiveStep(idx)}
-                className={`relative flex flex-col p-6 rounded-2xl border transition-all duration-500 cursor-pointer ${isActive
-                    ? 'bg-black/90 border-[var(--color-red)] shadow-[0_0_30px_rgba(255,16,42,0.15)] scale-[1.03] z-10'
-                    : 'bg-black/40 border-white/5 opacity-60 hover:opacity-100 hover:border-white/10'
+                className={`relative flex flex-col justify-between p-6 rounded-2xl border transition-all duration-500 cursor-pointer ${isActive
+                    ? 'bg-black/90 border-[var(--color-red)] shadow-[0_0_30px_rgba(255,16,42,0.2)] scale-[1.03] z-10'
+                    : 'bg-black/40 border-white/5 opacity-65 hover:opacity-100 hover:border-white/20'
                   }`}
               >
-                {/* Degree Title & Year */}
-                <div className="mb-4">
-                  <span className="font-mono text-[9px] text-[var(--color-red)] tracking-widest uppercase block mb-1">
-                    {edu.year}
-                  </span>
-                  <h3 className="text-lg font-black tracking-tight text-white line-clamp-2">
+                {/* Header Row with Step Badge and Year */}
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--color-red)]/15 border border-[var(--color-red)]/30 font-mono text-xs font-black text-[var(--color-red)]">
+                      0{idx + 1}
+                    </span>
+                    <span className="font-mono text-[10px] text-[var(--color-red)] tracking-widest uppercase font-bold">
+                      {edu.year}
+                    </span>
+                  </div>
+
+                  <h3 className="text-lg font-black tracking-tight text-white line-clamp-2 mb-1">
                     {edu.degree}
                   </h3>
-                  <p className="text-xs text-white/60 font-mono mt-1">
+                  <p className="text-xs text-white/60 font-mono mb-3">
                     {edu.major}
                   </p>
+
+                  <div className="font-wide text-xs text-white/90 tracking-wide font-bold mb-3 uppercase">
+                    {edu.institution}
+                  </div>
+
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 border border-white/10 rounded-md font-mono text-[11px] text-[var(--color-red)] w-fit mb-4">
+                    GPA: <span className="font-bold text-white">{edu.gpa}</span>
+                  </div>
                 </div>
 
-                <div className="font-wide text-xs text-white tracking-wide font-bold mb-3 uppercase">
-                  {edu.institution}
-                </div>
-
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/5 border border-white/10 rounded-md font-mono text-[11px] text-[var(--color-red)] w-fit mb-4">
-                  GPA: <span className="font-bold">{edu.gpa}</span>
-                </div>
-
-                <div className="border-t border-white/5 pt-4 flex-1">
+                <div className="border-t border-white/5 pt-4">
                   <ul className="space-y-2">
                     {edu.highlights.map((highlight, hIdx) => (
                       <li key={hIdx} className="flex items-start gap-2 text-xs text-white/70 leading-normal">
-                        <span className="text-[var(--color-red)] mt-0.5">▹</span>
+                        <span className="text-[var(--color-red)] font-bold mt-0.5">▹</span>
                         <span>{highlight}</span>
                       </li>
                     ))}

@@ -58,7 +58,7 @@ export default function Contact() {
   }
 
   return (
-    <div ref={sectionRef} className="w-full max-w-xl mx-auto px-6 py-6 relative flex flex-col justify-center min-h-[70vh] text-[var(--color-fg)]">
+    <div ref={sectionRef} className="w-full max-w-xl mx-auto px-4 sm:px-6 py-4 md:py-8 relative flex flex-col justify-start text-[var(--color-fg)]">
 
       {/* ─── SECTION TITLE ─── */}
       <div className="mb-8 pb-4 border-b border-white/10 relative text-center md:text-left">
