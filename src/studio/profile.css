@@ -1,0 +1,172 @@
+.skills, .background { background: #080808 }
+.skill-buttons { padding: 14rem var(--edge) }
+.skill-buttons button {
+  display: block;
+  width: 100%;
+  text-align: center;
+  transition: color .35s, transform .35s var(--ease);
+}
+.skill-buttons .letters { position: relative; left: 50%; translate: -50%; transform-origin: center }
+.skill-buttons .headline { font-size: 19.5rem; line-height: .88; letter-spacing: -.04em }
+.skill-buttons button:is(:hover,:focus-visible) { color: #85c7cf; transform: skewX(-8deg) }
+.domains { padding-block: 4rem }
+.domains > div { grid-column: 7/span 5 }
+.domains a { display: block; text-wrap: pretty }
+.domains a + a { margin-top: 1.6rem }
+.domains a:hover { text-decoration: underline }
+.background { padding-top: 13rem }
+.portrait {
+  position: relative;
+  overflow: hidden;
+  margin-top: 8rem;
+  height: 100svh;
+}
+.portrait img { height: 100%; width: 100%; object-fit: cover; filter: grayscale(1) brightness(.8) }
+.portrait::after { background: var(--grain); opacity: .5; mix-blend-mode: overlay }
+.portrait .edges { text-shadow: 0 1px 6px #0007; z-index: 1 }
+.schools { padding-block: 14rem }
+.schools article { grid-column: span 4 }
+.schools article:nth-child(2) { margin-top: 14rem }
+.schools article:last-child { margin-top: 28rem }
+.school-photo { aspect-ratio: 1.4; overflow: hidden }
+.school-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+  transition: filter .6s, transform 1s var(--ease);
+}
+.schools article:hover img { filter: none; transform: scale(1.04) }
+.schools h3 { font-size: 3.8rem; line-height: 1.02; margin-top: 2rem; max-width: 85% }
+.schools p { margin-top: 1.5rem; max-width: 90% }
+.schools summary { cursor: pointer; margin-top: 2rem }
+.credentials { padding: 4rem var(--edge) 14rem }
+.credentials h2 { margin-bottom: 6rem }
+.credential.grid {
+  width: 100%;
+  border-top: var(--rule);
+  padding: 2rem 0;
+  align-items: center;
+  transition: color .25s, background .25s;
+}
+.credential span:first-child { grid-column: span 3 }
+.credential span:nth-child(2) { grid-column: span 8; font-size: 5rem; letter-spacing: -.025em }
+.credential span:last-child { text-align: right }
+.credential:hover { background: white; color: black }
+.credential span { transition: transform .4s var(--ease) }
+.credential:hover span:not(:last-child) { transform: translateX(1rem) }
+.credential:hover span:last-child { transform: translateX(-1rem) }
+
+footer { border-top: var(--rule); padding-block: var(--edge); overflow: clip }
+.contact-heading h2, .invitation p, .email a { grid-column: 5/-1 }
+.contact-heading h2 { grid-column-end: 8 }
+.contact-heading a { grid-column: 10/-1; justify-self: end }
+.invitation { margin-top: 4.5rem }
+.email { margin-top: 7rem }
+.email a { width: fit-content; transition: opacity .3s }
+.email a:hover { opacity: .65 }
+.directory.grid {
+  border-top: var(--rule);
+  margin: 14rem var(--edge);
+  padding: 7rem 0 0;
+  line-height: 1.3;
+}
+.directory .mark { width: 5.2rem }
+.directory nav { grid-column: 5/span 3 }
+.directory > div { grid-column: 8/-1 }
+.directory .tape { display: block }
+footer .headline { margin-inline: var(--edge) }
+.credits { display: flex; justify-content: space-between; align-items: end; margin: 3rem var(--edge) 0 }
+
+.overlay {
+  width: 100vw;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  color: #fff;
+  background: var(--dark);
+  border: 0;
+  overscroll-behavior: contain;
+  animation: open-panel .5s var(--ease) both;
+}
+.overlay::backdrop { background: #000b }
+@keyframes open-panel { from { opacity: 0; clip-path: inset(100% 0 0) } to { opacity: 1; clip-path: inset(0) } }
+.bar, .controls, .actions { display: flex; align-items: center; justify-content: space-between; gap: 2rem }
+.bar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--dark);
+  padding: var(--edge);
+  border-bottom: var(--rule);
+}
+.panel-reel .bar { border: none; background: linear-gradient(#0008, transparent) }
+.detail-layout.grid { align-items: center; padding-block: 5rem; min-height: calc(100dvh - 7rem) }
+.viewer { grid-column: 1/span 6 }
+.viewer > img { max-height: 75svh; object-fit: contain }
+.viewer .slide { animation: rise .45s var(--ease) }
+.viewer .view-1 img { object-fit: contain }
+.viewer .controls { margin-top: 2rem }
+.detail-copy { grid-column: 8/span 5; overflow-wrap: anywhere }
+.detail-copy h2 { font-size: 5rem; line-height: 1 }
+.detail-copy p, .detail-copy ul { margin-top: 2.4rem }
+.detail-copy li { margin: .8rem 0 .8rem 1em }
+.actions { justify-content: flex-start; column-gap: 3rem; margin-top: 5rem; flex-wrap: wrap }
+.actions a, .message button { text-decoration: underline; text-underline-offset: .15em }
+.skill-info { padding-block: 6rem }
+.skill-info > :is(h2,p) { margin: 0 var(--edge) 2rem }
+.skill-info > p { margin-bottom: 6rem }
+.skill-row { border-top: var(--rule); padding-block: 2rem }
+.skill-row > h3 { grid-column: span 4; font-size: 3rem }
+.skill-row p:nth-child(2) { grid-column: span 3 }
+.skill-row p:last-child { grid-column: span 5 }
+.message { max-width: 74rem; padding: 6rem var(--edge); margin: auto }
+.message label, .message button { display: block; margin-top: 3.5rem }
+.message input, .message textarea {
+  display: block;
+  width: 100%;
+  margin-top: .6rem;
+  padding: 1rem 0;
+  background: transparent;
+  border: none;
+  border-bottom: var(--rule);
+  border-radius: 0;
+}
+.message button:disabled { opacity: .6 }
+.message p { margin-top: 2rem }
+.message a { text-decoration: underline }
+
+@media (max-width: 1023px) {
+  .skill-buttons { padding-block: 9rem }
+  .skill-buttons .headline { font-size: 12.5vw; line-height: 1 }
+  .domains { padding-block: 3rem }
+  .background { padding-top: 7rem }
+  .portrait { height: 75svh; margin-top: 4rem }
+  .portrait .edges { bottom: 6rem; gap: 1.5rem; font-size: 1.4rem }
+  .portrait .edges span { width: 60% }
+  .schools.grid, .detail-layout.grid, .skill-row.grid { display: block }
+  .schools { padding-block: 8rem 3rem }
+  .schools.grid article { margin: 0 0 7rem; width: 88% }
+  .schools.grid article:nth-child(2) { margin-left: auto }
+  .credentials { padding-bottom: 8rem }
+  .credentials h2 { margin-bottom: 3rem }
+  .credential span.label { font-size: 1.25rem }
+  .credential span:nth-child(2) { font-size: 2.2rem; grid-column: span 7 }
+  .credential span:last-child { grid-column: span 2 }
+  .contact-heading h2 { grid-column: 3/span 4 }
+  .contact-heading a { grid-column: 8/-1 }
+  .invitation p, .email a { grid-column: 1/-1 }
+  .invitation { margin-top: 8rem }
+  .email.large { font-size: 6.9vw }
+  .email span { display: none }
+  .directory.grid { margin-block: 8rem; padding-top: 4rem; font-size: 1.35rem; line-height: 1.65 }
+  .directory .mark { width: 4rem; max-width: none }
+  .directory nav { grid-column: 3/span 5 }
+  .directory > div { grid-column: 8/-1 }
+  .credits.label { font-size: 1.25rem }
+  .credits p { max-width: 44% }
+  .detail-copy { margin-top: 5rem }
+  .detail-copy h2 { font-size: 3.4rem }
+  .skill-row p { margin-top: 1rem }
+  .message { padding-top: 4rem }
+}

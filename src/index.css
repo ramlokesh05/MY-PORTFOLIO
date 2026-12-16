@@ -1,397 +1,191 @@
-/* ─── GOOGLE FONTS (FORMAL & CLASSIC) ─── */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500&family=Unbounded:wght@700;800;900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ─── HYBRID NEUMORPHIC-GLASSMORPHIC SYSTEM ─── */
-:root {
-  --color-bg:      transparent;
-  --color-bg2:     #0c0508;
-  --color-fg:      #f5ebe8;
-  --color-fg-mute: #c4a49d;
-  --color-red:     #ff5005;
-  --color-border:  rgba(255, 255, 255, 0.14);
-  --color-card-bg: rgba(10, 4, 6, 0.55);
-  --neu-shadow-dark: #040102;
-  --neu-shadow-lite: #1a0a0c;
+@layer base {
+  :root {
+    --color-canvas: #ffffff;
+    --color-surface: #ffffff;
+    --color-heading: #362015;
+    --color-ink: #4b2e1e;
+    --color-body: #8b5e3c;
+    --color-muted: #7a5c48;
+    --color-hairline: #eaeaea;
+    --bg-glow-1: transparent;
+    --bg-glow-2: transparent;
+    --paper-opacity: 0;
+    --silver-grad: linear-gradient(
+      176deg,
+      #4b5360 0%,
+      #959fae 22%,
+      #e6ecf4 42%,
+      #68717f 56%,
+      #adb6c4 76%,
+      #424954 100%
+    );
+    --gold-grad: linear-gradient(
+      176deg,
+      #8b6318 0%,
+      #c99a38 22%,
+      #f2d57c 42%,
+      #a97619 56%,
+      #d8ab4a 76%,
+      #7c5612 100%
+    );
+    --silver-shadow: 0 1px 1.6px rgba(18, 24, 34, 0.28);
+    --gold-shadow: 0 1px 1.2px rgba(42, 26, 4, 0.28);
+  }
 
-  --font-header: 'Cormorant Garamond', serif;
-  --font-wide:   'Cormorant Garamond', serif;
-  --font-body:   'Lora', serif;
-  --font-mono:   'Fira Code', monospace;
-}
+  .dark {
+    --color-canvas: #12100e;
+    --color-surface: #1c1815;
+    --color-heading: #f3e6d6;
+    --color-ink: #efe2d0;
+    --color-body: #cbb6a4;
+    --color-muted: #b59e8c;
+    --color-hairline: #2e2621;
+    --bg-glow-1: rgba(40, 32, 26, 0.55);
+    --bg-glow-2: rgba(28, 22, 18, 0.5);
+    --paper-opacity: 0.045;
+    --silver-grad: linear-gradient(
+      176deg,
+      #a1aab8 0%,
+      #f5f8fc 26%,
+      #a6b0bf 50%,
+      #ffffff 66%,
+      #bac3d1 84%,
+      #717a88 100%
+    );
+    --gold-grad: linear-gradient(
+      176deg,
+      #c6973a 0%,
+      #f8e6ab 26%,
+      #cf9d3e 50%,
+      #fff3c9 66%,
+      #d4a243 84%,
+      #9a6f20 100%
+    );
+    --silver-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
+    --gold-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
+  }
 
-.dark {
-  --color-bg:      transparent;
-  --color-bg2:     #0c0508;
-  --color-fg:      #f5ebe8;
-  --color-fg-mute: #c4a49d;
-  --color-red:     #ff5005;
-  --color-border:  rgba(255, 255, 255, 0.12);
-  --color-card-bg: rgba(8, 3, 5, 0.62);
-  --neu-shadow-dark: #040102;
-  --neu-shadow-lite: #1a0a0c;
-}
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
 
-/* ─── BASE RESETS ─── */
-*, *::before, *::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+  body {
+    position: relative;
+    background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(ellipse 90% 60% at 15% 10%, var(--bg-glow-1), transparent 65%),
+      radial-gradient(ellipse 80% 55% at 85% 90%, var(--bg-glow-2), transparent 65%);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--color-body);
+    overflow-x: clip;
+  }
 
-html {
-  scroll-behavior: auto;
-}
+  body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: var(--paper-opacity, 0);
+    background-repeat: repeat;
+    background-size: 240px 240px;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
+  }
 
-body {
-  font-family: var(--font-body);
-  background-color: #0c0508;
-  color: var(--color-fg);
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-size: 15px;
-  line-height: 1.7;
-}
+  h1,
+  h2,
+  h3,
+  .font-serif {
+    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    color: var(--color-heading);
+  }
 
-/* ─── FONT UTILITIES ─── */
-.font-header { font-family: var(--font-header); font-weight: 800; }
-.font-wide   { font-family: var(--font-wide);   font-weight: 800; }
-.font-body   { font-family: var(--font-body);   }
-.font-mono   { font-family: var(--font-mono);   }
+  p {
+    color: var(--color-body);
+  }
 
-/* ─── SECTION HEADINGS ─── */
-h1, h2, h3, h4 {
-  font-family: var(--font-wide);
-  font-weight: 800;
-  color: var(--color-fg);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-
-/* ─── CUSTOM GLOSSY SCROLLBAR ─── */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { 
-  background: rgba(255, 0, 0, 0.22); 
-  border-radius: 99px; 
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 0, 0, 0.45);
-}
-
-/* ─── SELECTION ─── */
-::selection { background: rgba(255, 0, 0, 0.18); color: var(--color-fg); }
-
-/* ─── TRANSITION ─── */
-.theme-transition {
-  transition: background-color 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), 
-              color 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), 
-              border-color 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), 
-              box-shadow 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* ─── LIQUID GLASS CARD PANELS ─── */
-.glass-card, 
-.border,
-.border-\[var\(--color-border\)\] {
-  background: rgba(10, 4, 6, 0.52) !important;
-  backdrop-filter: blur(24px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
-  border-radius: 18px !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 
-    0 8px 32px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.3) !important;
-  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.dark .glass-card,
-.dark .border,
-.dark .border-\[var\(--color-border\)\] {
-  box-shadow: 
-    0 8px 32px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.5) !important;
-}
-
-/* Hover lift on cards */
-.glass-card:hover, 
-.border:hover {
-  transform: translateY(-2px);
-  box-shadow: 
-    0 16px 40px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.25) !important;
+  ::selection {
+    background-color: #0099ff;
+    color: #f5ebdd;
+  }
 }
 
-.dark .glass-card:hover,
-.dark .border:hover {
-  box-shadow: 
-    0 16px 40px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.5) !important;
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-/* Table styling: glass effect */
-table {
-  background: transparent !important;
-  border-collapse: separate !important;
-  border-spacing: 0 6px !important;
-}
-tr {
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06) !important;
-}
-.dark tr {
-  background: rgba(255, 255, 255, 0.04) !important;
-}
-td, th {
-  color: var(--color-fg) !important;
+.spin-slow {
+  animation: spinSlow 16s linear infinite;
 }
 
-/* ─── TACTILE NEUMORPHIC BUTTONS ─── */
-.brutalist-btn, .brutalist-btn-red {
-  border-radius: 12px !important;
-  border: none !important;
-  font-weight: 700;
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
-  text-shadow: none !important;
-  text-transform: uppercase;
-  cursor: pointer;
-  background: #110609 !important; /* Base matching dark theme */
-}
-
-/* Neumorphic Standard Button */
-.brutalist-btn {
-  color: var(--color-fg) !important;
-  box-shadow: 
-    5px 5px 12px rgba(0, 0, 0, 0.9), 
-    -4px -4px 10px rgba(255, 255, 255, 0.05),
-    inset 1px 1px 1px rgba(255, 255, 255, 0.03) !important;
-}
-
-/* Neumorphic Red Button (YouTube Red tone) */
-.brutalist-btn-red {
-  color: #ffffff !important;
-  box-shadow: 
-    5px 5px 12px rgba(0, 0, 0, 0.8), 
-    -4px -4px 10px rgba(255, 80, 5, 0.15),
-    inset 1px 1px 1px rgba(255, 80, 5, 0.2) !important;
-}
-
-/* Button Hover */
-.brutalist-btn:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 
-    7px 7px 16px rgba(0, 0, 0, 0.95), 
-    -5px -5px 12px rgba(255, 255, 255, 0.08),
-    inset 1px 1px 1px rgba(255, 255, 255, 0.05) !important;
-}
-.brutalist-btn-red:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 
-    7px 7px 16px rgba(0, 0, 0, 0.95), 
-    -5px -5px 12px rgba(255, 80, 5, 0.25),
-    inset 1px 1px 1px rgba(255, 80, 5, 0.3) !important;
-}
-
-/* Button Active pressed state (INSET shadows) */
-.brutalist-btn:active {
-  transform: translateY(1px) !important;
-  box-shadow: 
-    inset 4px 4px 10px rgba(0, 0, 0, 0.8), 
-    inset -3px -3px 8px rgba(255, 255, 255, 0.02) !important;
-}
-.brutalist-btn-red:active {
-  transform: translateY(1px) !important;
-  box-shadow: 
-    inset 4px 4px 10px rgba(0, 0, 0, 0.8), 
-    inset -3px -3px 8px rgba(255, 80, 5, 0.05) !important;
-}
-
-/* ─── GLASS INPUT FIELDS ─── */
-input, textarea, select {
-  background: rgba(15, 5, 8, 0.55) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  border-radius: 10px !important;
-  color: var(--color-fg) !important;
-  font-size: 13px !important;
-  font-family: var(--font-mono) !important;
-  padding: 10px 14px !important;
-  transition: all 0.2s ease !important;
-  box-shadow: inset 2px 2px 8px rgba(0,0,0,0.35) !important;
-}
-.dark input, .dark textarea, .dark select {
-  background: rgba(10, 3, 5, 0.65) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  color: var(--color-fg) !important;
-  box-shadow: inset 2px 2px 10px rgba(0,0,0,0.45) !important;
-}
-input:focus, textarea:focus, select:focus {
-  outline: none !important;
-  border-color: rgba(255, 80, 5, 0.6) !important;
-  box-shadow: 
-    inset 2px 2px 8px rgba(0,0,0,0.35),
-    0 0 0 3px rgba(255, 80, 5, 0.12) !important;
-}
-.dark input:focus, .dark textarea:focus {
-  box-shadow:
-    inset 2px 2px 10px rgba(0,0,0,0.45),
-    0 0 0 3px rgba(255, 80, 5, 0.15) !important;
-}
-input::placeholder, textarea::placeholder {
-  color: var(--color-fg-mute) !important;
-  opacity: 0.5 !important;
-}
-
-/* ─── COMPOSE FORM BORDERLESS INPUTS ─── */
-/* Overrides global glass input styles for the email compose form */
-.compose-input,
-.compose-input:focus {
-  background: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: none !important;
-  border-radius: 0 !important;
-  padding: 0 !important;
-  box-shadow: none !important;
-  outline: none !important;
-  font-family: var(--font-body), sans-serif !important;
-  font-size: 13px !important;
-}
-.compose-input::placeholder {
-  color: rgba(255,255,255,0.2) !important;
-  opacity: 1 !important;
-}
-
-
-
-/* ─── TEXTURED HERO TEXT ─── */
-.hero-section {
+.editorial-link {
   position: relative;
-  min-height: 100vh;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  background: transparent;
-  overflow: hidden;
+  gap: 0.35rem;
+  color: var(--color-ink);
+  transition: color 0.25s ease;
 }
 
-.hero-text {
-  font-family: 'Unbounded', sans-serif;
-  font-size: clamp(5rem, 16vw, 11rem);
-  text-align: center;
-  line-height: 0.85;
-  letter-spacing: -0.05em;
-  font-weight: 900;
-  text-transform: uppercase;
-  
-  /* Textured background: SVG Fractal Noise + YouTube Red Gradient */
-  background: 
-    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.98" numOctaves="3" stitchTiles="stitch"/></filter><rect width="120" height="120" filter="url(%23noise)" opacity="0.35"/></svg>'),
-    linear-gradient(135deg, #ff0000 0%, #ff6666 50%, #ff0000 100%);
-  background-size: 100px 100px, 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  
-  /* Spatial Fade Effect */
-  mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 45%, rgba(0,0,0,0.18) 100%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 45%, rgba(0,0,0,0.18) 100%);
-  
-  animation: shine 5s linear infinite, heroEnter 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  filter: drop-shadow(4px 4px 15px rgba(255, 0, 0, 0.15));
-}
-
-.hero-sub {
-  display: block;
-  background: linear-gradient(135deg, var(--color-fg) 0%, var(--color-fg-mute) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  margin-top: 0.5rem;
-}
-
-@keyframes shine {
-  0% { background-position: 0% 50%, 0% 0%; }
-  50% { background-position: 0% 50%, 100% 0%; }
-  100% { background-position: 0% 50%, 200% 0%; }
-}
-
-@keyframes heroEnter {
-  0% { opacity: 0; transform: scale(0.97); filter: blur(6px) drop-shadow(0 0 0 transparent); }
-  100% { opacity: 1; transform: scale(1); filter: blur(0) drop-shadow(4px 4px 15px rgba(255,0,0,0.15)); }
-}
-
-/* ─── LIQUID GLASS HEADER ─── */
-#site-header {
-  background: rgba(8, 2, 4, 0.65) !important;
-  backdrop-filter: blur(28px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 0 0 18px 18px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.4) !important;
-}
-.dark #site-header {
-  background: rgba(5, 1, 3, 0.72) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.55) !important;
-}
-
-/* ─── SECTION TITLE ACCENT LINE ─── */
-.section-title-bar {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-bottom: 12px;
-  margin-bottom: 32px;
-  border-bottom: 1px solid rgba(255,0,0,0.15);
-  position: relative;
-}
-.section-title-bar::after {
+.editorial-link::after {
   content: '';
   position: absolute;
-  bottom: -1px;
   left: 0;
-  width: 48px;
-  height: 2px;
-  background: var(--color-red);
-  border-radius: 2px;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: #0099ff;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ─── MONO LABEL ─── */
-.mono-label {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--color-fg-mute);
+.editorial-link:hover {
+  color: #0099ff;
 }
 
-/* ─── BODY TEXT SIZING ─── */
-p, li {
-  font-size: 14px;
-  line-height: 1.75;
-  color: var(--color-fg);
-}
-.font-mono {
-  font-size: 12px;
+.editorial-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
 }
 
-/* ─── HIDE SCROLLBAR UTILITY ─── */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+/* POLISHED STUDIO STERLING SILVER */
+.metal-silver {
+  background-image: var(--silver-grad);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(var(--silver-shadow, 0 1px 1.6px rgba(18, 24, 34, 0.28)));
 }
-.no-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+
+/* POLISHED STUDIO 18K LIQUID GOLD */
+.metal-gold {
+  background-image: var(--gold-grad);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(var(--gold-shadow, 0 1px 1.2px rgba(42, 26, 4, 0.28)));
 }

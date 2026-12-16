@@ -1,0 +1,76 @@
+import { useState } from 'react'
+import { profileData as profile } from '../data/portfolioData'
+import { Headline } from './Type'
+import { media } from './media'
+
+export function Contact({ open }) {
+  return (
+    <footer id="contact">
+      <div className="grid contact-heading label">
+        <span>/06</span><h2>Contact</h2><a href="#intro" className="tape">{profile.name}</a>
+      </div>
+      <div className="grid invitation large" data-reveal="">
+        <p>Got a project in mind?<br />Let's build it together.</p>
+      </div>
+      <div className="grid email large" data-reveal="">
+        <span>E:</span><a href={profile.socials.email}>{profile.email}</a>
+      </div>
+      <div className="grid directory label">
+        <a href="#intro" aria-label="Back to intro"><img className="mark" src={media('./studio/mark.png')} alt="" /></a>
+        <nav aria-label="Main sections">
+          {['Intro', 'About', 'Projects', 'Skills', 'Education', 'Certifications'].map(item =>
+            <a className="tape" key={item} href={'#' + item.toLowerCase()}>{item}</a>
+          )}
+        </nav>
+        <div>
+          <a className="tape" href={profile.socials.github} target="_blank" rel="noreferrer">GitHub</a>
+          <a className="tape" href={profile.socials.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+          <a className="tape" href={media(profile.resumeUrl)} target="_blank" rel="noreferrer">View résumé</a>
+          <a className="tape" href={media(profile.resumeUrl)} download={profile.resumeDownloadName}>Download résumé</a>
+          <button className="tape" onClick={() => open({ type: 'contact', title: 'Send a message' })}>Send a message</button>
+        </div>
+      </div>
+      <Headline text={profile.name} as="div" fill />
+      <div className="credits label">
+        <p>© 2026 {profile.fullName}<br />All rights reserved</p>
+        <p>From India</p>
+        <a className="tape" href="#intro">Back to top</a>
+      </div>
+    </footer>
+  )
+}
+
+export function Message() {
+  const [status, setStatus] = useState('idle')
+  async function send(event) {
+    event.preventDefault()
+    const form = event.currentTarget
+    setStatus('sending')
+    try {
+      const response = await fetch(profile.formspreeEndpoint, {
+        method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' },
+      })
+      if (!response.ok) throw new Error('Submission failed')
+      form.reset()
+      setStatus('sent')
+    } catch {
+      setStatus('error')
+    }
+  }
+  return (
+    <form className="message" onSubmit={send}>
+      <h2 className="large">Start a project</h2>
+      <p>Have a cloud architecture challenge, DevOps role, or project in mind? Let's connect.</p>
+      <label>Your name<input name="name" autoComplete="name" required /></label>
+      <label>Your email<input name="email" type="email" autoComplete="email" required /></label>
+      <label>Message<textarea name="message" rows="4" required /></label>
+      <button className="tape label" disabled={status === 'sending'}>
+        {status === 'sending' ? 'Sending…' : 'Send message'}
+      </button>
+      <p role="status">
+        {status === 'sent' && 'Thank you. Your message has been sent.'}
+        {status === 'error' && <>Message could not be sent. Please try again or <a href={profile.socials.email}>email me</a>.</>}
+      </p>
+    </form>
+  )
+}
