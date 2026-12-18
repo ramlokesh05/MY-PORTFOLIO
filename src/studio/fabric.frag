@@ -22,7 +22,8 @@ void main() {
   float t = time * .38;
   vec2 delta = p - mouse;
   float push = exp(-6. * dot(delta,delta));
-  p += .28 * push * delta + .09 * (mouse - .5);
+  p += .35 * push * delta + .13 * (mouse - .5);
+  p.y += .05 * sin(5.2 * p.x + 3. * p.y - t);
   float x = p.x;
   float y = p.y;
 
@@ -55,14 +56,16 @@ void main() {
   float n = .78*ink + .22*dust - .5;
   float mid = smoothstep(.015,.36,light) * (1. - smoothstep(.54,.95,light));
   float value = clamp(light + mid * weave + n * (.26 + .22*light + .14*mid), 0., 1.);
-  vec3 dark = vec3(.001, .063, .076) + n * vec3(.045,.21,.24);
-  vec3 blue = vec3(.035, .235, .274);
-  vec3 silver = vec3(.925,.946,.921);
-  vec3 color = mix(dark, blue, smoothstep(.018,.3,value));
-  color = mix(color, silver, smoothstep(.09,1.1,value));
-  color += .12 * mid * step(.86,ink);
-  color -= .08 * light * step(ink,.15);
-  vec3 shadow = vec3(.003,.039,.029) + n * .086;
-  shadow += vec3(.0,.139,.185) * (ridge*.58 + side*.17) * glow(x-.56-.3*curl,.31);
+  float heat = smoothstep(.03,.84,x + .15*curl + .38*(y-.52));
+  vec3 dark = vec3(.058,.027,.117) + n * vec3(.122,.083,.165);
+  vec3 violet = mix(vec3(.19,.091,.51),vec3(.34,.066,.24),heat);
+  vec3 ember = mix(vec3(.57,.38,1.),vec3(1.,.255,.055),heat);
+  vec3 color = mix(dark, violet, smoothstep(.045,.32,value));
+  color = mix(color, ember, smoothstep(.23,.69,value));
+  color = mix(color, vec3(1.,.792,.498), smoothstep(.66,1.09,value));
+  color += .14 * mid * step(.86,ink);
+  color -= .09 * light * step(ink,.15);
+  vec3 shadow = vec3(.035,.021,.048) + n * .073;
+  shadow += vec3(.16,.046,.218) * (ridge*.58 + side*.17) * glow(x-.56-.3*curl,.31);
   gl_FragColor = vec4(mix(color, shadow, fade), 1.);
 }

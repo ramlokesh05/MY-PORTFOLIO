@@ -1,11 +1,11 @@
-# Local reference assets
+# Portfolio UI concepts and motion
 
-These files in `public/studio` come from [Propagande Studio](https://propagande.studio/) for the requested local recreation. The four photographs are decorative backdrops. Project artwork, profile information and credentials come from the existing portfolio. Check usage rights or replace the reference assets before publishing.
+The 24 interface studies and four composite covers in public/studio/mockups are original 3840 × 2160 renders with illustrative data and Lucide icons. They visualize feature descriptions, including planned functionality.
 
-- [Lay-Semibold.woff2](https://propagande.studio/static/fonts/LayGrotesk-Semibold-Web.woff2)
-- [Lay-Bold.woff2](https://propagande.studio/static/fonts/LayGrotesk-Bold-Web.woff2)
-- [mark.png](https://propagande.studio/static/images/logo-propagande-mark.png)
-- [desert.jpg](https://images.prismic.io/propagande-folio-25/aD3tZrh8WN-LVfqc_rivian.jpg)
-- [field.jpg](https://images.prismic.io/propagande-folio-25/aCHzqydWJ-7kR76u_menuxl-bg.jpg)
-- [earth.jpg](https://images.prismic.io/propagande-folio-25/aZxCAMFoBIGEgqTi_earth-styleframe-3_1.1.21.jpg)
-- [sunset.avif](https://images.prismic.io/propagande-folio-25/JXF7eDqYPIgydU0j_camion.avif)
+The two reference typefaces are [Lay Grotesk Semibold](https://propagande.studio/static/fonts/LayGrotesk-Semibold-Web.woff2) and [Lay Grotesk Bold](https://propagande.studio/static/fonts/LayGrotesk-Bold-Web.woff2) from Propagande Studio. Check font usage rights before publishing.
+
+The custom vector car mark, animated shapes, typography, generated score and sound effects are local. The portfolio uses the owner's existing portrait, educational photos and certifications.
+
+## Render the reel
+
+Run `npm install --no-save --prefix node_modules/.reel-tools @napi-rs/canvas @ffmpeg-installer/ffmpeg`, then `node scripts/mockups.mjs` and `node scripts/showreel.mjs`. The full-resolution film is saved alongside the project and the web version in public/studio. Use `npm run standalone` to refresh the offline portfolio.

@@ -21,7 +21,7 @@
   margin-top: 8rem;
   height: 100svh;
 }
-.portrait img { height: 100%; width: 100%; object-fit: cover; filter: grayscale(1) brightness(.8) }
+.portrait img { height: 100%; width: 100%; object-fit: cover; object-position: center 12%; filter: grayscale(1) brightness(.8) }
 .portrait::after { background: var(--grain); opacity: .5; mix-blend-mode: overlay }
 .portrait .edges { text-shadow: 0 1px 6px #0007; z-index: 1 }
 .schools { padding-block: 14rem }

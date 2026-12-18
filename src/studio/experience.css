@@ -1,0 +1,187 @@
+/* Cold start */
+.launch.label {
+  --fire: #ff703b;
+  --load: 0;
+  display: grid;
+  place-items: center;
+  inset: 0;
+  position: fixed;
+  width: 100%;
+  height: 100dvh;
+  z-index: 50;
+  background: radial-gradient(ellipse at 50% 52%, #281231, #0b0812 43%, #050508 76%);
+  color: #fff7ed;
+  overflow: hidden;
+  isolation: isolate;
+  clip-path: inset(0);
+}
+.launch::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  background: var(--grain);
+  opacity: .075;
+  animation: static .29s steps(3) infinite;
+}
+.launch-top, .launch-bottom {
+  position: absolute;
+  inset-inline: var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.launch-top { top: var(--edge) }
+.launch-top span, .launch-bottom { font: 600 max(11px,1.2rem)/1 monospace; letter-spacing: .08em }
+.launch-bottom { bottom: calc(var(--edge) + .6rem) }
+.launch-bottom i { flex: 1; background: #fff3; height: 2px }
+.launch-bottom i::after {
+  content: '';
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--load));
+  background: var(--fire);
+  box-shadow: 0 0 12px #ff6434;
+}
+.dial {
+  position: relative;
+  width: min(58vmin,540px);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  animation: spin-in .75s var(--ease) both;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 79%,#fff2 79.3%,transparent 79.7%);
+}
+.ticks, .ticks::after, .orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  display: block;
+}
+.ticks {
+  background: #ffffff36;
+  mask: radial-gradient(closest-side, transparent 88%,#000 88.5% 95%, transparent 95.3%),repeating-conic-gradient(from -126deg,black 0 .6deg,transparent .75deg 3deg),conic-gradient(from -126deg,black 252deg,transparent 252deg);
+  mask-composite: intersect;
+}
+.ticks::after {
+  content: '';
+  background: conic-gradient(from -126deg, #a57bff, #fe5340 calc(225deg * var(--load)), #ffb866 calc(252deg * var(--load)),transparent 0);
+}
+.orbit { transform: rotate(calc(-126deg + 252deg * var(--load))); background: conic-gradient(from -1deg, #ff804b 2deg, transparent 2deg); mask: radial-gradient(closest-side,transparent 82%,black 82%) }
+.dial img { position: absolute; width: 32%; left: 34%; top: 31%; filter: drop-shadow(-.32rem 0 #ff562f) }
+.dial output {
+  position: absolute; left: 0; width: 100%; top: 43%;
+  font-size: 29cqw; font-weight: 700; text-align: center;
+  letter-spacing: -.065em; padding-right: .05em;
+  font-variant-numeric: tabular-nums;
+}
+.launch.released { animation: curtain .77s cubic-bezier(.75,0,.22,1) forwards; pointer-events: none }
+.launch.released .dial { animation: start-engine .7s ease-in forwards }
+.launch:not(.released) ~ main .intro :is(.mast,.letter,.edges) { animation-play-state: paused !important }
+@keyframes spin-in { from { transform: scale(.76); opacity: 0 } }
+@keyframes start-engine { to { transform: scale(2.4); filter: blur(7px); opacity: 0 } }
+@keyframes curtain { 0%,15% { clip-path: inset(0) } 100% { clip-path: inset(0 0 100%) } }
+
+/* Controls */
+.sound.label {
+  position: fixed;
+  z-index: 10;
+  top: var(--edge);
+  right: max(18rem,151px);
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  font-size: max(11px,1.35rem);
+  line-height: max(14px,1.8rem);
+  text-shadow: 0 1px 4px #000;
+}
+.sound span { display: flex; align-items: center; gap: 2px; height: 1.1em }
+.sound i { display: block; height: 35%; width: 2px; background: currentColor }
+.sound i:nth-child(2n) { height: 72%; animation-delay: -.22s }
+.sound i:nth-child(3) { height: 100%; animation-delay: -.41s }
+.sound[aria-pressed=true] i { animation-name: level; animation-iteration-count: infinite; animation-duration: .65s; color: #ff8348 }
+.sound[aria-pressed=true] i:last-child { animation-delay: -.14s }
+@keyframes level { 0%,100% { transform: scaleY(.4) } 50% { transform: scaleY(1.36) } }
+
+/* Project contact sheets */
+.strip button .feature-art, .scene .feature-art { width: 100%; height: 100%; object-fit: cover; transform: none }
+.viewer .scene { display: block; aspect-ratio: 16/9; cursor: zoom-in }
+.concept-link { display: inline-block; margin-bottom: 2rem; color: var(--accent) }
+.concept-link:hover { text-decoration: underline }
+.panel-project .viewer { grid-column: 1/span 7 }
+.panel-project .detail-copy { padding-left: 2vw }
+.project .strip button { aspect-ratio: 16/11; background: #101017 }
+.project .strip .feature-art { height: 82%; object-fit: contain }
+.strip button .caption {
+  color: white;
+  display: flex;
+  padding: .32em .55em;
+  box-sizing: border-box;
+  width: 100%;
+  clip-path: none;
+  background: #101017;
+}
+.strip button:is(:hover,:focus-visible) .caption { background: linear-gradient(transparent,#000e); color: var(--accent) }
+.project .strip button { border: 1px solid #fffa; box-shadow: 0 4px 20px #0006 }
+.project .strip button:is(:hover,:focus-visible) { border-color: var(--accent) }
+.project::after { background: linear-gradient(#090813e8,#06040e80 21%,transparent 46%,#0003 60%,#06050ded) }
+.project .headline { text-shadow: 0 .015em .12em #0006 }
+.project .backdrop.inspect { background: #0a0c14; object-fit: contain; transform: none }
+.project .backdrop { transform: translateY(var(--pan,0px)) scale(calc(1.015 + var(--depth,0) * .16)) }
+.inspect { animation: photo-in .55s var(--ease) both }
+@keyframes photo-in { from { clip-path: inset(10% 15%); opacity: 0 } to { clip-path: inset(0); opacity: 1 } }
+.project .issue, .project .headline { translate: 0 var(--drift,0px) }
+.project .strip { translate: 0 calc(var(--drift,0px) * -.55) }
+.skill-buttons button { position: relative }
+.tools-preview.label {
+  display: block; position: absolute; inset: 50% auto auto 50%;
+  translate: -50% -50%; rotate: -4deg; background: #ff723a;
+  color: #150919; padding: .5em .82em; white-space: nowrap;
+  opacity: 0; transform: scale(.65); transition: transform .4s var(--ease), opacity .25s;
+  pointer-events: none; word-spacing: .2em;
+}
+.skill-buttons button:is(:hover,:focus-visible) .tools-preview { opacity: 1; transform: scale(1) }
+.skill-buttons button:is(:hover,:focus-visible) { color: #b492ff }
+@media (prefers-reduced-motion:no-preference) {
+  .manifesto span { opacity: clamp(.32,calc((var(--read,1)*var(--words) - var(--i)) * .5 + .32),1); transition: opacity .18s }
+  .school-photo img {
+    translate: 0 calc(var(--distance,0) * -21%);
+    scale: 1.23;
+  }
+  .portrait img {
+    transform-origin: center 12%;
+    scale: calc(1 + var(--crop,0) * .2);
+    filter: grayscale(calc(var(--crop,0) * 2.25)) brightness(.84);
+  }
+  .preview .tube { scale: calc(1 - var(--crop,0) * .23); rotate: calc(var(--distance,0) * 6deg) }
+}
+@media (max-width:1023px) {
+  .dial { width: 78vmin }
+  .sound.label { top: auto; bottom: 2rem; right: 50%; translate: 50% 0; font-size: 1.2rem; line-height: 1.8rem }
+  .tools-preview.label { font-size: 1.1rem; word-spacing: 0; white-space: normal; width: max-content; max-width: 90vw }
+}
+@media (max-width:600px) {
+  .sound.label { right: 59%; padding: 1rem; margin-bottom: -1rem }
+  .sound.label span { display: none }
+  .project .backdrop { object-position: center }
+}
+.credential-preview { display: none }
+@media (hover:hover) and (min-width:1024px) {
+  .credential span:first-child { position: relative }
+  .credential:is(:hover,:focus-visible) { position: relative; z-index: 2 }
+  .credential-preview {
+    display: block; position: absolute; pointer-events: none;
+    width: 49%; right: 4%; top: 50%; opacity: 0;
+    box-shadow: 0 1rem 3rem #120a2755;
+    transform: translateY(-30%) scale(.55) rotate(8deg);
+    transition: transform .42s var(--ease), opacity .2s;
+  }
+  .credential:is(:hover,:focus-visible) .credential-preview {
+    opacity: 1; transform: translateY(-50%) rotate(-6deg);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .project { --depth: 0 !important; --drift: 0px !important }
+}

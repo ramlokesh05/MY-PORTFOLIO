@@ -7,7 +7,7 @@ export function Contact({ open }) {
   return (
     <footer id="contact">
       <div className="grid contact-heading label">
-        <span>/06</span><h2>Contact</h2><a href="#intro" className="tape">{profile.name}</a>
+        <span>/07</span><h2>Contact</h2><a href="#intro" className="tape">{profile.name}</a>
       </div>
       <div className="grid invitation large" data-reveal="">
         <p>Got a project in mind?<br />Let's build it together.</p>
@@ -16,9 +16,9 @@ export function Contact({ open }) {
         <span>E:</span><a href={profile.socials.email}>{profile.email}</a>
       </div>
       <div className="grid directory label">
-        <a href="#intro" aria-label="Back to intro"><img className="mark" src={media('./studio/mark.png')} alt="" /></a>
+        <a href="#intro" aria-label="Back to intro"><img className="mark" src={media('./studio/velocity.svg')} alt="" /></a>
         <nav aria-label="Main sections">
-          {['Intro', 'About', 'Projects', 'Skills', 'Education', 'Certifications'].map(item =>
+          {['Intro', 'About', 'Showreel', 'Education', 'Skills', 'Projects', 'Certifications'].map(item =>
             <a className="tape" key={item} href={'#' + item.toLowerCase()}>{item}</a>
           )}
         </nav>

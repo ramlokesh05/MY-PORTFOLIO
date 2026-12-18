@@ -105,6 +105,12 @@ export default function Fabric({ reduced }) {
       surface?.resize()
       updateScroll()
     }
+    function lost(event) {
+      event.preventDefault()
+      cancelAnimationFrame(frame)
+      surface = null
+      resize()
+    }
     function restore() {
       surface = createSurface(element)
       resize()
@@ -114,6 +120,8 @@ export default function Fabric({ reduced }) {
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       cancelAnimationFrame(frame)
+      // Avoid displaying a cleared drawing buffer after an offscreen resize.
+      if (visible) last = -100
       draw(performance.now())
     })
     observer.observe(element.parentNode)
@@ -121,6 +129,7 @@ export default function Fabric({ reduced }) {
     window.addEventListener('resize', resize)
     window.addEventListener('scroll', updateScroll)
     if (!reduced) window.addEventListener('pointermove', point)
+    element.addEventListener('webglcontextlost', lost)
     element.addEventListener('webglcontextrestored', restore)
     return () => {
       observer.disconnect()
@@ -128,6 +137,7 @@ export default function Fabric({ reduced }) {
       window.removeEventListener('resize', resize)
       window.removeEventListener('scroll', updateScroll)
       window.removeEventListener('pointermove', point)
+      element.removeEventListener('webglcontextlost', lost)
       element.removeEventListener('webglcontextrestored', restore)
       surface?.destroy()
     }

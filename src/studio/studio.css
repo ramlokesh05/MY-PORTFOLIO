@@ -1,5 +1,6 @@
 @import './projects.css';
 @import './profile.css';
+@import './experience.css';
 
 @font-face {
   font-family: Lay;
@@ -17,7 +18,7 @@
 :root {
   --edge: 2rem;
   --ease: cubic-bezier(.19, 1, .22, 1);
-  --dark: #010a09;
+  --dark: #0e0914;
   --rule: 1px solid #ffffff50;
   color-scheme: dark;
   font-size: .666667vw;
@@ -33,7 +34,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 body:has(dialog[open]), html:has(dialog[open]) { overflow: hidden }
-::selection { color: #001214; background: #f0fff2 }
+::selection { color: #130723; background: #ff9a57 }
 h1, h2, h3, a, input, textarea, button { color: inherit; font: inherit; letter-spacing: inherit }
 a { text-decoration: none }
 button { cursor: pointer; background: none; border: 0; text-transform: inherit; text-align: inherit }
@@ -95,13 +96,14 @@ img { display: block; max-width: 100% }
 .opening { position: relative; isolation: isolate; background: var(--dark) }
 .fabric { position: absolute; inset: 0; z-index: -1; pointer-events: none }
 .fabric > div {
+  transition: filter .8s var(--ease);
   position: sticky;
   top: 0;
   height: 100lvh;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 65% 26% at 99% 71%, #f0f3e8, #295761 57%, transparent 84%),
-    linear-gradient(125deg, #001114 16%, #98aeae 26%, #00242b 36%, #001317 65%, #e2ede5 85%);
+    radial-gradient(ellipse 65% 26% at 99% 71%, #ffad61, #ab2045 57%, transparent 84%),
+    linear-gradient(125deg, #10091c 16%, #7853ea 26%, #281359 36%, #110923 65%, #ff6227 85%);
   background-size: 120% 115%;
   background-position: 45% 55%;
 }
@@ -117,23 +119,24 @@ img { display: block; max-width: 100% }
 .fabric canvas { width: 100%; height: 100%; position: relative; z-index: 1; display: block }
 .fabric > div:has(canvas:not([hidden]))::after { display: none }
 .intro { height: 100svh; position: relative; overflow: clip }
-.load {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  background: #000;
-  font-size: 6.5rem;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  transition: opacity .36s;
+.mast.grid { display: flex; align-items: start; padding-top: var(--edge); text-shadow: 0 1px 6px #0005; animation: rise .95s .62s var(--ease) backwards }
+.mark, .directory .mark { width: 12rem }
+.ignition { padding: .55rem 0; margin-top: -.55rem }
+.ignition .mark { transition: transform .55s var(--ease), filter .55s }
+.ignition:is(:hover,:focus-visible) .mark {
+  transform: translateX(.85rem) skewX(-6deg);
+  filter: drop-shadow(-.4rem 0 #ff5529) drop-shadow(-.8rem 0 #8044e0);
 }
-.load.done { opacity: 0; visibility: hidden; transition: opacity .36s, visibility 0s .36s }
-.mast { padding-top: var(--edge); text-shadow: 0 1px 6px #0005; filter: url(#fine); animation: rise .95s .62s var(--ease) backwards }
-.mark { width: 7.2rem }
-.name { grid-column: 3/span 2 }
-.bio { grid-column: 7/span 5 }
-.bio p + p { margin-top: 2rem }
+.opening:has(.ignition[aria-pressed="true"]) .fabric > div { filter: hue-rotate(117deg) }
+.ignition[aria-pressed="true"] .mark { animation: race .82s var(--ease) }
+@keyframes race {
+  0% { transform: translateX(0) }
+  45% { transform: translateX(12vw) skew(-20deg); opacity: 0 }
+  46% { transform: translateX(-13rem); opacity: 0 }
+  100% { transform: translateX(0) }
+}
+.bio { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap }
+.reel-link { position: absolute; left: 50%; translate: -50% 0 }
 .wordmark {
   position: absolute;
   top: 50%;
@@ -143,30 +146,51 @@ img { display: block; max-width: 100% }
 .wordmark .headline, footer .headline { font-size: 22.2rem }
 .wordmark .headline {
   letter-spacing: -.01em;
-  mask-image: var(--ink), radial-gradient(ellipse 6% 75% at var(--pointer, 42%) 80%, #0007, #000f);
+  mask-image: var(--ink), radial-gradient(ellipse 9% 85% at var(--pointer, 42%) 65%, #0004, #000f);
   mask-position: 0 0;
   mask-composite: add;
   animation: flecks .56s steps(4) infinite;
 }
 .wordmark .letter:first-child { margin-right: .025em }
-.wordmark:hover .letter { transform: translateY(var(--bend)) rotate(var(--tilt)); transition-duration: .28s }
+.wordmark .letter {
+  transform: translateY(var(--bend, 0)) rotate(var(--tilt, 0deg)) scaleY(var(--stretch, 1));
+  transition: none;
+  text-shadow: 0 calc(.03em * var(--heat, 0)) 0 #ff692a, 0 calc(-.025em * var(--heat, 0)) 0 #8352fa;
+}
+.cursor { display: none }
+@media (hover: hover) and (pointer: fine) {
+  .custom-cursor:not(:has(dialog[open])) body,
+  .custom-cursor:not(:has(dialog[open])) body * { cursor: none }
+  .custom-cursor:not(:has(dialog[open])) .cursor {
+    display: block; z-index: 20; position: fixed; top: 0; left: 0;
+    mix-blend-mode: difference; pointer-events: none;
+  }
+  .ring, .dot { display: grid; place-items: center; position: absolute; top: 0; left: 0; translate: -50% -50%;
+    border-radius: 50%; transition: width .25s, height .25s, background .25s }
+  .ring { width: 29px; height: 29px; border: 1.5px solid white }
+  .dot { width: 6px; height: 6px; background: white; transform: translate3d(var(--x),var(--y),0) }
+  .cursor[data-mode="link"] .ring { width: 48px; height: 48px; background: white }
+  .cursor[data-mode="play"] .ring { width: 88px; height: 88px; background: white }
+  .cursor[data-mode="play"] .ring::before { content: 'PLAY'; font-size: 17px; color: black }
+  .cursor:not([data-mode="point"]) .dot { opacity: 0 }
+}
 .intro .edges { animation: rise 1s .7s var(--ease) backwards }
 .intro .edges a { animation: pulse 2s ease-in-out infinite }
 .manifesto { max-width: 140rem; margin: 20rem var(--edge) 0 }
 .manifesto span { display: inline-block; white-space: pre }
-.focus { padding: 9rem 0 12rem; min-height: 95svh }
+.focus { padding: 8rem 0 2rem }
 .focus .grid > div, .focus dl { grid-column: 7/span 4 }
 .focus p + p { margin-top: 2rem }
-.focus .grid + .grid { margin-top: 22rem }
+.focus .grid + .grid { margin-top: 7rem }
 .focus dl div { display: flex; justify-content: space-between; line-height: 1.35 }
 
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal]:not(.seen) { opacity: 0 }
   .headline.seen .letter { animation: lift .95s calc(var(--i) * .035s) var(--ease) backwards }
   .wordmark .headline.seen .letter {
-    animation-name: lift, flutter;
-    animation-duration: .95s, 5s;
-    animation-delay: calc(.53s + var(--i) * 35ms), calc(var(--i) * -.6s);
+    animation-name: ignition, flutter;
+    animation-duration: 1.15s, 4.7s;
+    animation-delay: calc(.48s + var(--i) * 42ms), calc(var(--i) * -.55s);
     animation-timing-function: var(--ease), ease-in-out;
     animation-iteration-count: 1, infinite;
   }
@@ -177,6 +201,12 @@ img { display: block; max-width: 100% }
 @keyframes lift {
   from { transform: translateY(65%) rotate(5deg) scaleY(.6); clip-path: inset(0 0 100% 0) }
   to { transform: none; clip-path: inset(-6%) }
+}
+@keyframes ignition {
+  0% { clip-path: inset(100% 0 0); transform: translateY(65%) skewX(-18deg) scaleY(.25) }
+  48% { clip-path: inset(-6%); transform: translateY(-7%) skewX(4deg) scaleY(1.14) }
+  75% { transform: translateY(2%) skewX(-1deg) scaleY(.96) }
+  100% { clip-path: inset(-8%); transform: none }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(3rem) } }
 @keyframes pulse { 50% { opacity: .65 } }
@@ -190,17 +220,20 @@ img { display: block; max-width: 100% }
 
 @media (max-width: 1023px) {
   :root { font-size: 1.42857vw; --edge: 1.4rem }
-  .intro .edges, .name { display: none }
-  .mast { display: block; padding-top: 4rem; height: 100%; filter: none }
-  .mast .mark { width: 5rem; position: absolute; bottom: var(--edge) }
-  .bio { max-width: 86% }
-  .bio br { display: none }
-  .bio p:first-child br { display: block }
+  .mast.grid { align-items: center; justify-content: space-between; padding-top: 2rem }
+  .mast .mark { width: 21vw }
+  .ignition { margin-block: -.55rem }
+  .ignition:is(:hover,:focus-visible) .mark { transform: none }
+  .bio { position: static; translate: none; font-size: min(3.9vw, 1.7rem) }
+  .intro .edges { bottom: 2rem }
+  .intro .edges > :not(.reel-link) { display: none }
+  .reel-link { position: static; translate: none }
+  .directory .mark { width: 5rem }
   .start { top: auto; bottom: 2rem }
   .headline, .wordmark .headline, footer .headline { font-size: 14.35vw }
   .large { font-size: 3.4rem; line-height: 1.06 }
   .heading, .focus .grid, .domains.grid { display: flex; flex-wrap: wrap; justify-content: space-between }
-  .heading > span, .focus .grid > span { order: 1 }
+  .heading > span { order: 1 }
   .heading p, .focus .grid > div, .focus dl, .domains > div { flex-basis: 100%; order: 2; margin-top: 4rem }
   .manifesto { margin-top: 10rem }
   .focus { padding: 6rem 0 10rem; min-height: auto }

@@ -4,7 +4,7 @@ import { profileData, educationData, certificationsData, projectsData } from '..
 
 const types = {
   '.pdf': 'application/pdf', '.jpg': 'image/jpeg', '.png': 'image/png',
-  '.avif': 'image/avif', '.woff2': 'font/woff2',
+  '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.mp4': 'video/mp4',
 }
 const read = (path, encoding = 'utf8') => readFile(join('dist', path), encoding)
 const encoded = path => read(path, 'base64')
@@ -14,7 +14,8 @@ const studio = (await readdir('dist/studio')).map(name => './studio/' + name)
 const media = [
   profileData.avatar, profileData.resumeUrl,
   ...[...projectsData, ...educationData, ...certificationsData].map(item => item.image),
-  ...studio.filter(path => types[extname(path)]?.startsWith('image/')),
+  ...projectsData.flatMap(p => p.features.map((_, i) => p.image.replace('.webp', '-' + (i+1) + '.webp'))),
+  './studio/velocity.svg', './studio/showreel.mp4',
 ]
 const files = {}
 for (const path of media) files[path] = [types[extname(path)], await encoded(path)]
@@ -31,15 +32,26 @@ if (/url\(["']?(?!data:)[./]/.test(css)) throw Error('The stylesheet uses a file
 
 function unpack(resources) {
   window.portfolioFiles = {}
-  for (const [path, [type, base64]] of Object.entries(resources)) {
-    const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0))
-    window.portfolioFiles[path] = URL.createObjectURL(new Blob([bytes], { type }))
+  for (const path of Object.keys(resources)) {
+    Object.defineProperty(window.portfolioFiles, path, {
+      configurable: true,
+      get() {
+        const [type, base64] = resources[path]
+        const raw = atob(base64)
+        const bytes = new Uint8Array(raw.length)
+        for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+        const value = URL.createObjectURL(new Blob([bytes], { type }))
+        Object.defineProperty(window.portfolioFiles, path, { value })
+        delete resources[path]
+        return value
+      },
+    })
   }
 }
 
 const bootstrap = '(' + unpack.toString() + ')(' + JSON.stringify(files) + ');'
 page = page
-  .replace('./studio/mark.png', await url('./studio/mark.png'))
+  .replace('./studio/velocity.svg', await url('./studio/velocity.svg'))
   .replace(/<link rel="preload"[^>]*>/g, '')
   .replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
   .replace(/<script type="module"[^>]+><\/script>/, '')

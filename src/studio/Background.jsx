@@ -27,6 +27,7 @@ export function Skills({ open }) {
           <button key={group.id} aria-haspopup="dialog"
             onClick={() => open({ title: names[i], type: 'skills', content: <SkillList group={group} /> })}>
             <Headline text={names[i]} as="span" />
+            <span className="tools-preview label" aria-hidden="true">{group.skills.slice(0,4).map(s => s.name).join('    /    ')}</span>
           </button>
         ))}
       </div>
@@ -58,10 +59,10 @@ function Certificate({ cert }) {
   )
 }
 
-export function Background({ open }) {
+export function Education() {
   return (
     <section className="background" id="education">
-      <SectionHeading number="05" title="Education">Computer Science<br />&amp; Engineering.</SectionHeading>
+      <SectionHeading number="03" title="Education">Computer Science<br />&amp; Engineering.</SectionHeading>
       <figure className="portrait">
         <img loading="lazy" src={media(profile.avatar)} alt={profile.fullName} />
         <figcaption className="edges label">
@@ -84,16 +85,25 @@ export function Background({ open }) {
           </article>
         ))}
       </div>
-      <section id="certifications" className="credentials">
-        <h2 className="label">Certifications ({certificationsData.length})</h2>
+    </section>
+  )
+}
+
+export function Certifications({ open }) {
+  return (
+    <section id="certifications">
+      <SectionHeading number="06" title="Certifications">{certificationsData.length} credentials</SectionHeading>
+      <div className="credentials">
         {certificationsData.map(cert => (
           <button className="grid credential" key={cert.id} data-reveal="" aria-haspopup="dialog"
             onClick={() => open({ type: 'certificate', title: cert.title, content: <Certificate cert={cert} /> })}>
-            <span className="label">{cert.issuer}</span>
+            <span className="label">{cert.issuer}
+              <img className="credential-preview" src={media(cert.image)} loading="lazy" alt="" />
+            </span>
             <span>{cert.title}</span><span className="label">{cert.date}</span>
           </button>
         ))}
-      </section>
+      </div>
     </section>
   )
 }

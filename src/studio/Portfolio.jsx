@@ -6,7 +6,9 @@ import Fabric from './Fabric'
 import { media } from './media'
 import { PrintFilters, Headline, SectionHeading } from './Type'
 import { Project, ProjectViewer } from './Project'
-import { Background, Skills } from './Background'
+import { Education, Skills, Certifications } from './Background'
+import Cursor from './Cursor'
+import { Launch, Sound } from './Experience'
 import { ReelPreview, ReelPlayer } from './Reel'
 import { Contact, Message } from './Contact'
 
@@ -33,13 +35,32 @@ function useMotion() {
     const link = document.querySelector('.start')
     const hero = document.querySelector('.intro')
     const projects = [...document.querySelectorAll('.project')]
+    const biography = document.querySelector('.manifesto')
+    const images = [...document.querySelectorAll('.portrait,.school-photo,.preview')]
     const scroll = () => {
-      link.hidden = contact.getBoundingClientRect().top < innerHeight * .55
+      link.hidden = contact.getBoundingClientRect().top < innerHeight * .55 ||
+        (innerWidth < 1024 && scrollY > innerHeight * .75)
       if (reduced) return
       if (scrollY < innerHeight * 1.15) hero.style.setProperty('--offset', scrollY * .24 + 'px')
+      const bio = biography.getBoundingClientRect()
+      if (bio.top<innerHeight && bio.bottom>0) {
+        biography.style.setProperty('--read', Math.min(1, Math.max(0, (innerHeight*.93-bio.top)/(bio.height+.19*innerHeight))))
+      }
+      for (const image of images) {
+        const rect = image.getBoundingClientRect()
+        if(rect.top<innerHeight && rect.bottom>0) {
+          const distance = (rect.top + rect.height/2 - innerHeight/2)/(innerHeight+rect.height)
+          image.style.setProperty('--distance',distance)
+          image.style.setProperty('--crop', Math.abs(distance))
+        }
+      }
       for (const project of projects) {
         const { top, height } = project.getBoundingClientRect()
-        if (top < innerHeight && top > -height) project.style.setProperty('--pan', -top * .13 + 'px')
+        if (top < innerHeight && top > -height) {
+          project.style.setProperty('--pan', -top * .22 + 'px')
+          project.style.setProperty('--depth', Math.abs(top / height))
+          project.style.setProperty('--drift', Math.abs(top) * .055 + 'px')
+        }
       }
     }
     scroll()
@@ -55,78 +76,43 @@ function useMotion() {
   return reduced
 }
 
-function Intro({ reduced }) {
-  const count = useRef(null)
-  useEffect(() => {
-    if (reduced || location.hash) return
-    const element = count.current
-    const start = performance.now()
-    let frame
-    function tick(now) {
-      const progress = Math.min(1, (now - start) / 660)
-      element.textContent = Math.round(100 * (1 - (1 - progress) ** 2))
-      if (progress < 1) frame = requestAnimationFrame(tick)
-      else element.classList.add('done')
-    }
-    element.hidden = false
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [reduced])
-
-  function distort(event) {
-    if (reduced || event.pointerType === 'touch') return
-    const line = event.currentTarget
-    const bounds = line.getBoundingClientRect()
-    const y = (event.clientY - bounds.y) / bounds.height - .5
-    const x = (event.clientX - bounds.x) / bounds.width
-    line.style.setProperty('--pointer', x * 100 + '%')
-    const letters = line.querySelectorAll('.letter')
-    letters.forEach((letter, i) => {
-      const d = (i + .5) / letters.length - x
-      const strength = Math.exp(-d * d * 65)
-      letter.style.setProperty('--bend', y * strength * .24 + 'em')
-      letter.style.setProperty('--tilt', d * strength * 54 + 'deg')
-    })
-  }
-
+function Intro() {
+  const [alternate, setAlternate] = useState(false)
   return (
     <header id="intro" className="intro label">
-      <div ref={count} aria-hidden="true" className="load" hidden>0</div>
       <div className="grid mast">
-        <img className="mark" src={media('./studio/mark.png')} alt="" />
-        <p className="name">{profile.name}<br />Studio</p>
-        <div className="bio">
-          <p>{profile.role}<br />From India</p>
-          <p>Engineering cloud-native systems <br />with clarity, automation, and reliability.</p>
-        </div>
+        <button className="ignition" aria-label="Switch hero colors" title="Switch hero colors"
+          aria-pressed={alternate} onClick={() => setAlternate(value => !value)}>
+          <img className="mark" src={media('./studio/velocity.svg')} alt="" />
+        </button>
+        <p className="bio">{profile.role} · India</p>
       </div>
-      <div className="wordmark" onPointerMove={distort}>
+      <div className="wordmark">
         <Headline as="h1" text={profile.name} fill />
       </div>
       <div className="edges">
         <a className="tape" href="#about">(Scroll)</a>
+        <a className="reel-link tape" href="#showreel">▶ Showreel</a>
         <span>/01</span>
       </div>
     </header>
   )
 }
 
-function About({ open, reduced }) {
+function About() {
   const [intro, ...focus] = aboutData.paragraphs
   return (
     <>
       <section className="about" id="about">
         <SectionHeading title="About me" number="02">Cloud architecture,<br />DevOps &amp; backend APIs.</SectionHeading>
-        <p className="manifesto large" data-reveal="">
+        <p className="manifesto large" style={{'--words': intro.split(' ').length}}>
           {intro.split(' ').map((word, i) =>
             <span key={i} style={{ '--i': i }}>{word} </span>
           )}
         </p>
-        <ReelPreview reduced={reduced} onPlay={() => open({ type: 'reel', title: 'Showreel' })} />
       </section>
       <section className="focus">
         <div className="grid" data-reveal="">
-          <span className="label">/03</span>
           <h2 className="label">Focus</h2>
           <div>{focus.map(p => <p key={p}>{p}</p>)}</div>
         </div>
@@ -169,18 +155,23 @@ export default function Portfolio() {
   return (
     <>
       <PrintFilters />
+      <Launch reduced={reduced} />
+      <Sound />
+      {!reduced && <Cursor />}
       <a href="#contact" className="start tape label">Start a project</a>
       <main>
         <div className="opening">
           <Fabric reduced={reduced} />
-          <Intro reduced={reduced} />
-          <About open={setPanel} reduced={reduced} />
+          <Intro />
+          <About />
+          <ReelPreview reduced={reduced} onPlay={() => setPanel({ type: 'reel', title: 'Showreel' })} />
         </div>
+        <Education />
+        <Skills open={setPanel} />
         <section id="projects" aria-label="Selected projects">
           {projectsData.map(project => <Project project={project} key={project.id} open={setPanel} />)}
         </section>
-        <Skills open={setPanel} />
-        <Background open={setPanel} />
+        <Certifications open={setPanel} />
       </main>
       <Contact open={setPanel} />
       {panel && <Overlay panel={panel} dismiss={() => setPanel(null)} />}
