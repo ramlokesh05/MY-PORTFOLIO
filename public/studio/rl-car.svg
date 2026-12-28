@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 68">
+  <defs>
+    <linearGradient id="paint" x2="0" y2="1">
+      <stop stop-color="#ff9561"/>
+      <stop offset=".62" stop-color="#fc3a1e"/>
+      <stop offset="1" stop-color="#bc1420"/>
+    </linearGradient>
+    <g id="wheel">
+      <circle r="11" fill="#1c111c" stroke="#ff6044" stroke-width="1.5"/>
+      <circle r="6" fill="none" stroke="#fff2dc" stroke-width="2"/>
+      <path d="M-5 3 5-3m-5 9V-6M5 3-5-3" stroke="#ffa077" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <path fill="url(#paint)" d="M2 31 23 29Q53 8 77 21L96 31Q129 33 139 43L143 52L131 54Q128 34 116 36Q103 36 102 54L39 54Q39 35 25 35Q13 35 12 52L3 49L5 44 2 41Z"/>
+  <path fill="#240b1c" d="M30 29Q53 11 76 23L89 31ZM3 34 17 35 5 38ZM132 49 142 46 142 51Z"/>
+  <path fill="#ffedcc" d="M121 38 135 41 139 45 129 43Z"/>
+  <use href="#wheel" x="25" y="50"/>
+  <use href="#wheel" x="116" y="50"/>
+  <g transform="translate(45 5) skewX(-12)" fill="#fff8e9" stroke="#240b1c" stroke-width="4" paint-order="stroke">
+    <path fill-rule="evenodd" d="M0 0h22c20 0 22 23 7 29l10 15H25L14 24v20H0zm14 10v11h6c9 0 9-11 0-11z"/>
+    <path d="M40 0h13v33h15v11H40z"/>
+  </g>
+  <circle cx="104" cy="11" r="6" fill="#ff603d"/>
+</svg>

@@ -12,10 +12,10 @@ const url = async path => 'data:' + types[extname(path)] + ';base64,' + await en
 
 const studio = (await readdir('dist/studio')).map(name => './studio/' + name)
 const media = [
-  profileData.avatar, profileData.resumeUrl,
+  profileData.resumeUrl, profileData.avatar,
   ...[...projectsData, ...educationData, ...certificationsData].map(item => item.image),
   ...projectsData.flatMap(p => p.features.map((_, i) => p.image.replace('.webp', '-' + (i+1) + '.webp'))),
-  './studio/velocity.svg', './studio/showreel.mp4',
+  './studio/rl.svg', './studio/domino.jpg', './studio/showreel.mp4',
 ]
 const files = {}
 for (const path of media) files[path] = [types[extname(path)], await encoded(path)]
@@ -51,7 +51,7 @@ function unpack(resources) {
 
 const bootstrap = '(' + unpack.toString() + ')(' + JSON.stringify(files) + ');'
 page = page
-  .replace('./studio/velocity.svg', await url('./studio/velocity.svg'))
+  .replace('./studio/rl.svg', await url('./studio/rl.svg'))
   .replace(/<link rel="preload"[^>]*>/g, '')
   .replace(/<link rel="stylesheet"[^>]*>/, () => '<style>' + css + '</style>')
   .replace(/<script type="module"[^>]+><\/script>/, '')

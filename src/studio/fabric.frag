@@ -1,6 +1,8 @@
 precision highp float;
 uniform vec2 size;
 uniform vec2 mouse;
+uniform vec2 trace[4];
+uniform bool moving;
 uniform float time;
 uniform float pitch;
 uniform float fade;
@@ -20,6 +22,23 @@ void main() {
   vec2 p = gl_FragCoord.xy / size;
   p.y = 1. - p.y;
   float t = time * .38;
+  // Advect a soft ridge along the recent cursor path, in screen proportions.
+  vec2 aspect = size / min(size.x,size.y);
+  vec2 previous = mouse;
+  float wake = 0.;
+  vec2 flow = vec2(0.);
+  if (moving) for(int i=0; i<4; i++){
+    vec2 segment = (trace[i] - previous)*aspect;
+    vec2 d = (p-previous)*aspect;
+    float len2 = dot(segment, segment);
+    d -= segment * clamp(dot(d,segment)/(len2+.000001),0.,1.);
+    float strength = min(.9, 13.*sqrt(len2))*(1.-float(i)*.223);
+    float pulse = exp(-dot(d,d)*52.)*strength;
+    flow += pulse * (vec2(-d.y,d.x)*.38+segment*.65);
+    wake += pulse;
+    previous = trace[i];
+  }
+  p += flow/aspect;
   vec2 delta = p - mouse;
   float push = exp(-6. * dot(delta,delta));
   p += .35 * push * delta + .13 * (mouse - .5);
@@ -41,6 +60,7 @@ void main() {
   light += ridge * (.57 + .36 * sin(5.2*x - t + 3.35));
   light -= .48 * glow(y-crest+.024, .047) * glow(x-.22-.06*curl, .138);
   light += .16 * glow(y-crest+.055, .013) * glow(x-.3, .124);
+  light += .34 * sin(1.7*wake) + .08*wake;
   light = clamp(light,0.,.65) + .27 * (1. - exp(-3.7 * max(light - .65, 0.)));
   light *= 1. - .23 * glow(p.y-.5,.105) - .21 * glow(p.y,.15);
 

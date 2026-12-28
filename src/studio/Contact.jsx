@@ -12,11 +12,16 @@ export function Contact({ open }) {
       <div className="grid invitation large" data-reveal="">
         <p>Got a project in mind?<br />Let's build it together.</p>
       </div>
+      <div className="contact-options grid">
+        <div>
+          <button className="label" aria-haspopup="dialog"
+            onClick={() => open({ type: 'contact', title: 'Say hello' })}>Say hello ↗</button>
+        </div>
+      </div>
       <div className="grid email large" data-reveal="">
         <span>E:</span><a href={profile.socials.email}>{profile.email}</a>
       </div>
       <div className="grid directory label">
-        <a href="#intro" aria-label="Back to intro"><img className="mark" src={media('./studio/velocity.svg')} alt="" /></a>
         <nav aria-label="Main sections">
           {['Intro', 'About', 'Showreel', 'Education', 'Skills', 'Projects', 'Certifications'].map(item =>
             <a className="tape" key={item} href={'#' + item.toLowerCase()}>{item}</a>
@@ -27,7 +32,6 @@ export function Contact({ open }) {
           <a className="tape" href={profile.socials.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
           <a className="tape" href={media(profile.resumeUrl)} target="_blank" rel="noreferrer">View résumé</a>
           <a className="tape" href={media(profile.resumeUrl)} download={profile.resumeDownloadName}>Download résumé</a>
-          <button className="tape" onClick={() => open({ type: 'contact', title: 'Send a message' })}>Send a message</button>
         </div>
       </div>
       <Headline text={profile.name} as="div" fill />
@@ -40,7 +44,7 @@ export function Contact({ open }) {
   )
 }
 
-export function Message() {
+export function Message({ topic }) {
   const [status, setStatus] = useState('idle')
   async function send(event) {
     event.preventDefault()
@@ -59,7 +63,8 @@ export function Message() {
   }
   return (
     <form className="message" onSubmit={send}>
-      <h2 className="large">Start a project</h2>
+      <input type="hidden" name="subject" value={topic} />
+      <h2 className="large">{topic}</h2>
       <p>Have a cloud architecture challenge, DevOps role, or project in mind? Let's connect.</p>
       <label>Your name<input name="name" autoComplete="name" required /></label>
       <label>Your email<input name="email" type="email" autoComplete="email" required /></label>

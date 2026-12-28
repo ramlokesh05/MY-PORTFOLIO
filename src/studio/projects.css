@@ -11,12 +11,6 @@
   transition: transform .6s var(--ease);
 }
 .tube video { width: 100%; height: 100%; object-fit: cover }
-.tube::after {
-  background: repeating-linear-gradient(0deg, transparent 0 3px, #fff6 4px 5px), var(--grain);
-  mix-blend-mode: overlay;
-  opacity: .36;
-  animation: static .45s steps(3) infinite;
-}
 .preview:hover .tube { transform: scale(1) }
 .play {
   position: absolute;
@@ -34,85 +28,6 @@
 }
 .player { width: 100%; height: calc(100dvh - 7rem); background: black; object-fit: contain }
 .panel-reel { background: black }
-.project {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  height: 100svh;
-  min-height: 44vw;
-  padding: var(--edge);
-  background: #110c17;
-}
-.project .backdrop {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  inset: 0;
-  z-index: -2;
-  object-fit: cover;
-  transform: translateY(var(--pan, 0px)) scale(1.01);
-}
-.project::after {
-  content: '';
-  z-index: -1;
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #06041196, transparent 37% 60%, #09060dcd 99%);
-}
-.project .headline { margin: .3rem 0 0 -.5rem; max-width: 84%; font-size: 13.4vw; letter-spacing: -.013em }
-.issue span { color: var(--accent); margin-right: 2rem }
-.strip {
-  position: absolute;
-  left: var(--edge);
-  bottom: max(12%, 7rem);
-  display: flex;
-  gap: .62vw;
-}
-.strip button {
-  width: 10.8vw;
-  position: relative;
-  background: #0a0810;
-  border: .22rem solid #0a0810;
-  box-shadow: 0 3px 0 0 #0007;
-  transition: transform .4s var(--ease);
-}
-.strip button:is(:hover,:focus-visible) {
-  z-index: 2;
-  transform: translateY(-13%) rotate(-3deg) scale(1.17);
-  border-color: var(--accent);
-}
-.strip button:nth-child(2n):is(:hover,:focus-visible) { transform: translateY(-13%) rotate(3deg) scale(1.17) }
-.feature-art {
-  position: absolute;
-  inset: 0;
-  display: block;
-  background-size: 300% 200%;
-  transform: scale(1.065);
-}
-.strip button { overflow: hidden; aspect-ratio: 4/3 }
-.caption {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  z-index: 1;
-  color: #0d0b13;
-  background: #fff6d9;
-  font-size: max(11px, 1.12rem);
-  text-transform: uppercase;
-  letter-spacing: -.015em;
-  padding: .22em .84em .16em .35em;
-  clip-path: polygon(0 0,100% 0,93% 100%,0 100%);
-}
-.strip button:is(:hover,:focus-visible) .caption { background: var(--accent) }
-.metadata { display: flex; align-items: center; gap: 3.5rem; font-size: max(12px, 1.4rem) }
-.metadata button { color: var(--accent) }
-.metadata button:hover { text-decoration: underline }
-.scene { overflow: hidden; position: relative; aspect-ratio: 4/3; animation: rise .45s var(--ease) }
-.feature-text { animation: rise .5s var(--ease); margin-bottom: 4rem }
-.feature-text h2 { color: var(--accent) }
-.feature-text p { font-size: 2.5rem }
-.detail-copy details { margin-top: 2rem }
-.detail-copy summary { cursor: pointer }
 @media (max-width: 1023px) {
   .reel-row.grid { display: block; padding-block: 5rem }
   .reel-row > div { display: flex; align-items: center; justify-content: space-between }
@@ -120,19 +35,233 @@
   .preview { width: 100%; margin-top: 3rem }
   .tube { transform: none }
   .play { font-size: 1.6rem }
-  .project .headline { margin: 1rem 0 0; max-width: none }
-  .project .edges { align-items: start; bottom: 7rem }
-  .metadata { gap: .5rem; max-width: 65%; flex-direction: column; align-items: start; font-size: 1.3rem }
-  .strip { width: calc(100% - 2 * var(--edge)); gap: 1vw; bottom: 17rem }
-  .strip button { flex: 1 }
-  .caption { font-size: 1.6vw }
-  .project { min-height: 60rem }
-  .feature-text p { font-size: 2rem }
 }
-@media (max-width: 600px) {
-  .project .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: .65rem; bottom: 16rem }
-  .strip button { width: 100% }
-  .caption { font-size: 2.7vw }
-  .project .backdrop { object-position: 72% 50% }
-  .project::after { background: linear-gradient(#0009,transparent 30% 52%,#0c0811ed 90%) }
+
+/* Each project is a single stage. Only the still and caption travel. */
+.project {
+  --gutter: clamp(22px, 4.2vw, 100px);
+  --small: clamp(12px, 1.03vw, 22px);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  min-height: 100svh;
+  padding: clamp(20px, 3.5svh, 55px) var(--gutter) clamp(20px, 3.9svh, 62px);
+  background: #08090b;
+  color: #fffdf7;
+  touch-action: pan-y pinch-zoom;
+}
+.work-stage, .work-stage::after, .work-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.work-stage {
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.work-still {
+  object-fit: cover;
+  user-select: none;
+  transform: translate3d(0,var(--pan,0px),0) scale(calc(1.005 + var(--depth,0) * .22));
+}
+.work-still.incoming:not(.ready) { opacity: 0 }
+.work-still.incoming.ready { animation: change-shot .88s cubic-bezier(.72,0,.16,1) both }
+@keyframes change-shot {
+  from {
+    clip-path: inset(0 calc(50% - 50% * var(--direction)) 0 calc(50% + 50% * var(--direction)));
+    translate: calc(var(--direction) * 8%) 0;
+    scale: 1.1;
+  }
+  to { clip-path: inset(0); translate: 0 0; scale: 1 }
+}
+.work-stage::after {
+  content: '';
+  background:
+    linear-gradient(0deg,#040405f5, #04040558 25%,transparent 52%, #04040505 78%,#04040584),
+    linear-gradient(90deg,#050609b0, #05060970 35%, transparent 78%);
+}
+.work-header, .work-header p, .work-links, .work-links > *, .work-navigation, .work-arrows,
+.work-track, .work-track button, .work-kicker, .project .advance {
+  display: flex;
+  align-items: center;
+}
+.work-header, .work-navigation { justify-content: space-between }
+.work-header {
+  margin-left: max(38px, 2.7vw);
+  font-size: var(--small);
+  letter-spacing: .025em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 10px #0006;
+}
+.work-header p { gap: 1.8em }
+.work-header p span { color: var(--accent); font-variant-numeric: tabular-nums }
+.work-links { gap: clamp(16px,2.6vw,64px) }
+.work-links > * { gap: .38em }
+.work-links svg, .advance svg { width: 1.2em; height: 1.2em; stroke-width: 1.8 }
+.notes-toggle svg { transition: transform .4s var(--ease) }
+.notes-toggle[aria-expanded="true"] svg { transform: rotate(45deg) }
+.notes-toggle:is(:hover,:focus-visible) { color: var(--accent) }
+.work-body {
+  margin-block: auto;
+  padding-block: clamp(68px,12svh,178px) clamp(40px,7.5svh,118px);
+}
+.work-kicker {
+  gap: .95em;
+  margin-bottom: clamp(21px, 3.4svh, 54px);
+  color: var(--accent);
+  font-size: var(--small);
+  letter-spacing: .095em;
+  line-height: 1.24;
+  text-transform: uppercase;
+}
+.work-kicker::before {
+  content: '';
+  width: 2.45em;
+  height: 1px;
+  background: currentColor;
+}
+.work-kicker span { white-space: nowrap; color: white; letter-spacing: .045em }
+.work-copy { text-shadow: 0 2px 19px #0005; width: fit-content }
+.work-copy h2 {
+  margin-left: -.04em;
+  font-size: clamp(72px, min(10vw,18svh), 245px);
+  font-weight: 600;
+  line-height: .91;
+  letter-spacing: -.06em;
+}
+.work-copy h2 em {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  letter-spacing: -.075em;
+  font-size: .96em;
+}
+#devops .cover-title em, #university-management .cover-title em { display: block; font-size: .675em; margin: .09em 0 0 .02em }
+#expense-tracker .cover-title { font-size: min(8.55vw, 16svh) }
+.work-copy .feature-title, .project-notes h2 { font-size: clamp(48px, min(7.3vw, 14svh), 170px) }
+.project-intro, .project-notes ul, .tech-list {
+  font-size: clamp(18px,min(1.62vw,3.25svh),38px);
+  line-height: 1.23;
+  letter-spacing: -.018em;
+  max-width: 26em;
+  margin-top: clamp(20px,3.6svh,54px);
+  text-wrap: pretty;
+}
+.project-notes ul { font-size: clamp(16px,1.35vw,32px); max-width: 38em; padding-left: 1.1em }
+.project-notes li + li { margin-top: .4em }
+.project-notes li::marker, .project-notes .tech-list { color: var(--accent) }
+.project-notes .tech-list { font-size: clamp(14px,1.2vw,28px); max-width: 40em; line-height: 1.4 }
+.project .advance {
+  gap: .6em;
+  margin-top: clamp(22px, 4svh, 54px);
+  padding-block: .38em;
+  font-size: clamp(16px,1.27vw,32px);
+  border-bottom: 1px solid currentColor;
+  transition: color .3s;
+}
+.advance span { color: var(--accent) }
+.advance svg { margin-left: .6em; transition: transform .45s var(--ease) }
+.advance:hover svg { transform: translateX(.36em) }
+.advance:hover { color: var(--accent) }
+.work-navigation { gap: 5vw }
+.work-track { flex: 1; gap: clamp(5px,.8vw,15px) }
+.work-track button {
+  position: relative;
+  gap: .52em;
+  flex: 1;
+  border-top: 1px solid #ffffff59;
+  padding-block: 1.1em .7em;
+  min-height: 44px;
+  white-space: nowrap;
+  font-size: clamp(13px,1.04vw,24px);
+  letter-spacing: -.01em;
+  color: #ffffffba;
+  transition: color .32s;
+}
+.work-track b { font-weight: 600 }
+.work-track span { font-size: .76em; color: #ffffffa6; font-variant-numeric: tabular-nums }
+.work-track button::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform .57s var(--ease);
+}
+.work-track :is(button[aria-current],button:hover,button:focus-visible) { color: var(--accent) }
+.work-track :is(button[aria-current],button:hover,button:focus-visible)::before { transform: scaleX(1) }
+.work-track button[aria-current] span { color: inherit }
+.work-arrows { gap: clamp(8px, .7vw, 21px) }
+.work-arrows button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: clamp(44px, 4.15vw, 94px);
+  aspect-ratio: 1;
+  border: 1px solid #ffffff96;
+  transition: background .3s, color .3s, border-color .3s;
+}
+.work-arrows svg { width: 46%; height: auto; stroke-width: 1.45 }
+.work-arrows button:is(:hover,:focus-visible) { background: var(--accent); border-color: var(--accent); color: #08090b }
+@media (prefers-reduced-motion:no-preference) {
+  .work-caption > * { animation: caption-slide .72s var(--ease) both }
+  .work-caption > h2 { animation-delay: .07s }
+  .work-caption > .project-intro { animation-delay: .14s }
+  @keyframes caption-slide {
+    from { opacity: 0; translate: calc(var(--direction) * 4vw) 8px; filter: blur(4px) }
+    to { opacity: 1; translate: 0 0; filter: none }
+  }
+}
+@media (max-width: 1050px) {
+  .work-header { margin-left: max(40px,4vw) }
+  .work-track button:not(:first-child) b { display:none }
+  .work-track button { justify-content: center }
+  .work-track button:first-child { flex:1.9; padding-inline: .3em }
+  .work-track button span { font-size: 1em }
+  .work-copy h2 { font-size: 12vw }
+  #expense-tracker .cover-title, .work-copy .feature-title, .project-notes h2 { font-size: 9.5vw }
+  .project-intro { max-width: min(26em,65vw) }
+}
+@media (max-aspect-ratio: 5/6) {
+  .work-still { height: 73%; object-position: center 50% }
+  .work-stage::after { background: linear-gradient(#03050aaa, transparent 21%, #06070924 32%, #08090bdf 60%, #08090b 72%) }
+  .work-body { margin-block: auto 0; padding-top: 27svh }
+  .project-intro { max-width: 32em }
+}
+@media (max-width: 700px) {
+  .project { --gutter: max(16px, 5vw); --small: clamp(10px,2.7vw,13px); padding-block: 18px 15px }
+  .work-header { margin-left: 44px }
+  .work-header p { font-size: 0 }
+  .work-header p span { font-size: 12px }
+  .work-links { gap: 3.5vw }
+  .work-kicker { letter-spacing: .045em; margin-bottom: 16px }
+  .work-kicker::before { width: 1.55em }
+  .work-body { padding-bottom: 5svh }
+  .work-copy .cover-title { font-size: 15.9vw }
+  #expense-tracker .cover-title { font-size: 14vw }
+  #expense-tracker .cover-title em { display:block }
+  .work-copy .feature-title, .project-notes h2 { font-size: 12.3vw; max-width: 88vw; text-wrap: balance }
+  .project-intro { font-size: clamp(17px,4.35vw,22px); line-height: 1.25; margin-top: 18px }
+  .work-navigation { gap: 3.7vw }
+  .work-track { gap: 4px }
+  .work-track button { font-size: min(3.1vw,14px); padding-block: .75em; min-width: 26px }
+  .work-arrows button { width: clamp(36px,10vw,48px) }
+  .work-track button:first-child { padding: 0 1px }
+  .work-track button:first-child b { font-size: 0 }
+  .work-track button:first-child b::after { content: 'All'; font-size: min(3.1vw,14px) }
+  .project .advance { margin-top: 20px }
+}
+@media (max-height: 550px) and (orientation:landscape) {
+  .project { padding-block: 15px }
+  .work-body { padding-block: 24px }
+  .work-copy h2, #expense-tracker .cover-title, .work-copy .feature-title { font-size: 14svh }
+  #expense-tracker .cover-title em { display:inline }
+  .work-kicker { margin-bottom: 12px }
+  .project-intro { font-size: 16px; margin-top: 12px; max-width: 35em }
+  .project .advance { margin-top: 12px }
 }

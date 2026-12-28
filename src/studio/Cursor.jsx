@@ -31,24 +31,22 @@ export default function Cursor() {
       last = now
       const dx = x - cx, dy = y - cy
       const speed = Math.hypot(dx, dy)
-      const catchup = 1 - .78 ** dt
+      const catchup = 1 - .46 ** dt
       cx += dx * catchup
       cy += dy * catchup
-      const stretch = Math.min(.75, speed / 175)
+      const stretch = Math.min(.42, speed / 230)
       ring.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0) rotate(' +
         Math.atan2(dy,dx) + 'rad) scale(' + (1 + stretch) + ',' + (1 - stretch*.42) + ')'
       let moving = speed > .2
-      if (overName) {
-        word.style.setProperty('--pointer', 100 * (cx - bounds.x) / bounds.width + '%')
-        word.style.setProperty('--heat', Math.min(1, speed/110))
-      }
       for (const item of letters) {
+        if (!overName && !item.displacement && !item.velocity) continue
         const d = (item.center - cx) / bounds.width
         const influence = overName ? Math.exp(-d*d*78) : 0
         const target = influence * ((cy - bounds.y)/bounds.height - .58 + dy*.002)
         item.velocity += (target - item.displacement) * .15 * dt
         item.velocity *= .74 ** dt
         item.displacement += item.velocity * dt
+        if (!overName && Math.abs(item.displacement) + Math.abs(item.velocity) < .001) item.displacement = item.velocity = 0
         const { style } = item.element
         style.setProperty('--bend', item.displacement * .43 + 'em')
         style.setProperty('--tilt', (d*influence*82 + item.velocity*25) + 'deg')
@@ -63,7 +61,6 @@ export default function Cursor() {
     function leave() {
       root.classList.remove('custom-cursor')
       active = overName = false
-      word.style.setProperty('--heat', 0)
       wake()
     }
     function move(event) {
@@ -76,19 +73,27 @@ export default function Cursor() {
         active = true
         root.classList.add('custom-cursor')
       }
-      const target = event.target.closest('a, button, summary')
-      node.dataset.mode = target?.matches('.preview') ? 'play' : target ? 'link' : 'point'
+      updateTarget(event.target)
+    }
+    function updateTarget(element) {
+      const target = element?.closest('a, button, summary')
+      const hover = !!element?.closest('.wordmark')
+      if (hover && !overName) bounds = word.getBoundingClientRect()
+      overName = hover
+      node.dataset.mode = overName ? 'lens' : target?.matches('.preview') ? 'play' : target ? 'link' : 'point'
       node.style.setProperty('--x', x + 'px')
       node.style.setProperty('--y', y + 'px')
-      overName = !!event.target.closest('.wordmark')
-      if (overName) bounds = word.getBoundingClientRect()
-      else word.style.setProperty('--heat', 0)
       wake()
+    }
+    function scroll() {
+      if (!active) return
+      if (overName) bounds = word.getBoundingClientRect()
+      updateTarget(document.elementFromPoint(x,y))
     }
     document.addEventListener('pointermove', move)
     document.addEventListener('pointerleave', leave)
     window.addEventListener('blur', leave)
-    window.addEventListener('scroll', leave)
+    window.addEventListener('scroll', scroll)
     return () => {
       root.classList.remove('custom-cursor')
       observer.disconnect()
@@ -96,7 +101,7 @@ export default function Cursor() {
       document.removeEventListener('pointermove', move)
       document.removeEventListener('pointerleave', leave)
       window.removeEventListener('blur', leave)
-      window.removeEventListener('scroll', leave)
+      window.removeEventListener('scroll', scroll)
     }
   }, [])
   return <div className="cursor" ref={cursor} aria-hidden="true"><i className="ring" /><i className="dot" /></div>

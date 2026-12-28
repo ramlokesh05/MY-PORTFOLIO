@@ -1,264 +1,225 @@
-// To render again, install @napi-rs/canvas and @ffmpeg-installer/ffmpeg
-// with npm install --prefix node_modules/.reel-tools and run node scripts/showreel.mjs
-import { createRequire } from 'node:module'
-import { spawn } from 'node:child_process'
-import { once } from 'node:events'
-import { writeFile } from 'node:fs/promises'
-import { profileData, projectsData } from '../src/data/portfolioData.js'
-
-const require = createRequire(new URL('../node_modules/.reel-tools/render.cjs', import.meta.url))
-const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas')
-const ffmpeg = require('@ffmpeg-installer/ffmpeg').path
-const root = 'public/studio/'
-const fps = 24, duration = 28, rate = 48000
-const stage = createCanvas(3840,2160)
-const ctx = stage.getContext('2d')
-const audioFile = 'node_modules/.reel-tools/score.pcm'
-GlobalFonts.registerFromPath(root + 'Lay-Bold.woff2', 'Lay')
-const car = await loadImage(root + 'velocity.svg')
-const projects=[]
-for(const project of projectsData){
-  const panels=[]
-  for(let i=1;i<=6;i++){
-    const src='public/'+project.image.replace('.webp','-'+i+'.webp')
-    const {default:sharp}=await import('sharp')
-    panels.push(await loadImage(await sharp(src).resize(1930,1086).jpeg({quality:94}).toBuffer()))
-  }
-  projects.push({...project,panels,cover:await loadImage('public/'+project.image)})
+// Continuum. Coordinates are in a 1280 x 720 camera gate. Rasterize at UHD.
+import {createRequire} from 'node:module'
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+import {writeFileSync} from 'node:fs'
+import {createElement} from 'react'
+import {renderToStaticMarkup} from 'react-dom/server'
+import {FaGithub,FaCodeBranch,FaUniversity,FaMicrosoft,FaCoins,FaCloud} from 'react-icons/fa'
+import {SiMongodb} from 'react-icons/si'
+const require=createRequire(new URL('../node_modules/.reel-tools/render.cjs',import.meta.url))
+const {createCanvas,loadImage,GlobalFonts}=require('@napi-rs/canvas')
+const ffmpeg=require('@ffmpeg-installer/ffmpeg').path
+const root='public/studio/', proof=process.argv.includes('--proof'), k=proof?1:3
+const stage=createCanvas(1280*k,720*k),c=stage.getContext('2d')
+GlobalFonts.registerFromPath(root+'Lay-Bold.woff2','Lay')
+const {sin,cos,PI,exp,pow,sqrt}=Math, tau=2*PI
+const sat=x=>Math.max(0,Math.min(1,x)),smooth=x=>sat(x)**2*(3-2*sat(x)),lerp=(a,b,f)=>a+(b-a)*f
+let seed=2027
+const rng=()=>((seed=seed*16807%2147483647)-1)/2147483646
+const icon=component=>loadImage(Buffer.from(renderToStaticMarkup(createElement(component,{size:640})).replaceAll('currentColor','#ffffff')))
+const [github,branch,college,microsoft,coins,cloud,leaf]=await Promise.all([FaGithub,FaCodeBranch,FaUniversity,FaMicrosoft,FaCoins,FaCloud,SiMongodb].map(icon))
+const rl=await loadImage(root+'rl.svg')
+const field=createCanvas(1280,720),brush=field.getContext('2d')
+const N=48000
+const particle=Array.from({length:N},(_,i)=>({angle:rng()*tau,r:rng(),s:rng(),id:i,z:rng()-.5,spin:rng(),twist:rng()*tau}))
+const colors={
+  pearl:[190,208,255],amber:[255,149,67],blue:[81,162,255],mint:[56,255,168],
+  sun:[255,194,104],red:[255,77,43],silver:[219,228,242],purple:[183,138,255]
 }
-const clamp = x => Math.min(1, Math.max(0,x))
-const ease = x => 1 - (1-clamp(x))**4
-const wave = t => Math.sin(2*Math.PI*t)
-
-// Original 120 BPM score. The cut every four beats lands on a chord change.
-function score() {
-  const pcm = Buffer.alloc(duration * rate * 4)
-  let seed = 241, previous = 0
-  const notes = [0,7,12,15,19,15,12,7,0,7,12,19,22,19,15,12]
-  for(let i=0;i<duration*rate;i++) {
-    const t=i/rate, beat=t%.5, bar=Math.floor(t/2)
-    const base=49 * 2**([0,3,-5,-2][bar%4]/12)
-    const tick=t%.25, n=Math.floor(t*4)
-    seed=(seed*16807)%2147483647
-    const noise=seed/1073741824-1
-    const hat=(noise-previous)*.042*Math.exp(-tick*49)
-    previous=noise
-    const kick=.41*wave(49*beat+2.3*(1-Math.exp(-beat*38)))*Math.exp(-beat*13)
-    const snare=t%1>=.5 ? .108*noise*Math.exp(-beat*18) : 0
-    const bass=.2*(wave(base*beat)+.28*wave(2*base*beat))*Math.exp(-beat*3)*clamp(beat*50)
-    const chord=[2,3,4,6].reduce((a,h)=>a+wave(base*h*(t%2)),0)*.032*wave((t%2)*.25)
-    const tone=base*4 * 2**(notes[n%16]/12)
-    const lead=(.083*wave(tone*tick)+.016*wave(tone*tick*2))*Math.exp(-tick*14)*clamp(tick*350)
-    const mix=chord+bass+lead+(bar<13?kick+hat+snare:0)
-    const phase=(t+.38)%2-.38
-    const sweep=noise*.128*Math.exp(-Math.abs(phase)*8)
-    const hit=phase>0?.25*wave(39*phase+2*(1-Math.exp(-18*phase)))*Math.exp(-phase*8):0
-    const tickFx=bar%3!==1 && t>2 && tick<.04?.07*wave((1150+150*(n%3))*tick)*Math.exp(-tick*150):0
-    for(let ch=0;ch<2;ch++){
-      const pan=clamp(.5+phase*(ch?1:-1)*1.65)
-      const layer=.027*wave(base*(4+ch*.015)*(t%2))*wave((t%2)*.25)
-      const out=mix+layer+hit+tickFx+sweep*pan
-      pcm.writeInt16LE(Math.round(30500*Math.tanh(out*1.3)*clamp((duration-t)*1.9)),i*4+2*ch)
-    }
-  }
-  return pcm
-}
-await writeFile(audioFile,score())
-
-
-// All measurements use a 1280 × 720 artboard. The actual drawing buffer is UHD.
-const white='#fff9f0', black='#080710', flame='#ff642a'
-function rect(color,x=0,y=0,w=1280,h=720){
-  ctx.fillStyle=color
-  ctx.fillRect(x,y,w,h)
-}
-function text(label,x,y,size,max,color=white,align='left'){
-  ctx.textAlign=align
-  ctx.fillStyle=color
-  ctx.font=size+'px Lay'
-  ctx.fillText(label,x,y,max)
-}
-function line(points,color,width=1){
-  ctx.beginPath()
-  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y))
-  ctx.lineWidth=width
-  ctx.strokeStyle=color
-  ctx.stroke()
-}
-function circle(x,y,r,color,weight=0,from=0,to=Math.PI*2){
-  ctx.beginPath()
-  ctx.arc(x,y,r,from,to)
-  if(weight){ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke()}
-  else {ctx.fillStyle=color;ctx.fill()}
-}
-function clip(x,y,w,h,draw){
-  ctx.save()
-  ctx.beginPath()
-  ctx.rect(x,y,w,h)
-  ctx.clip()
-  draw()
-  ctx.restore()
-}
-function word(label,x,y,size,w,age,color=white){
-  const k=ease(age*2)
-  clip(x-8,y-size,w+15,size*1.19,()=>{
-    ctx.save()
-    ctx.translate(x,y+(1-k)*size*1.14)
-    ctx.transform(1,0,(1-k)*-.27,1,0,0)
-    text(label,0,0,size,w,color)
-    ctx.restore()
+// Project each logo into a volume with a curved front and distinct rim.
+function solid(draw,shade){
+  brush.clearRect(0,0,1280,720)
+  brush.fillStyle='#fff'
+  draw(brush)
+  const pixels=brush.getImageData(0,0,1280,720).data
+  const xy=[]
+  for(let p=0;p<pixels.length;p+=4)if(pixels[p+3]>140)xy.push(p/4)
+  if(!xy.length)throw Error('Empty mask')
+  const points=particle.map(p=>{
+    const pixel=xy[Math.floor(rng()*xy.length)],x=pixel%1280-640,y=Math.floor(pixel/1280)-360
+    const edge=!pixels[(pixel+4)*4+3]||!pixels[(pixel-4)*4+3]||!pixels[(pixel+5120)*4+3]||!pixels[(pixel-5120)*4+3]
+    const z=(edge?125:48)*p.z+18*cos(x*.018)*cos(y*.014)
+    return [x,y,z,typeof shade==='function'?shade(x,y):colors[shade],edge?1.7:.75]
   })
+  return points
 }
-function image(photo,x,y,w,h,z=1){
-  const s=Math.max(w/photo.width,h/photo.height)*z
-  const a=w/s,b=h/s
-  ctx.drawImage(photo,(photo.width-a)/2,(photo.height-b)/2,a,b,x,y,w,h)
+const stamp=(name,size,tone)=>solid(b=>b.drawImage(name,640-size/2,360-size/2,size,size),tone)
+const shapes={
+ rl:solid(b=>b.drawImage(rl,407,215,466,290),'sun'),
+ cloud:stamp(cloud,392,'pearl'),branch:stamp(branch,308,'amber'),coins:stamp(coins,290,'mint'),
+ school:stamp(college,334,'sun'),github:stamp(github,302,'silver'),
+ microsoft:stamp(microsoft,279,(x,y)=>x<0?(y<0?[255,85,42]:[58,166,255]):(y<0?[141,232,32]:[255,192,10])),
+ mongo:stamp(leaf,338,'mint'),
+ oracle:solid(b=>{b.lineWidth=57;b.strokeStyle='#fff';b.beginPath();b.roundRect(416,232,448,256,128);b.stroke()},'red'),
+ plus:solid(b=>{b.textAlign='center';b.font='340px Lay';b.fillText('150+',640,489)},'mint'),
+ name:solid(b=>{b.textAlign='center';b.font='151px Lay';b.fillText('RAM LOKESH',640,416,1080)},'pearl')
 }
-function streaks(t,color){
-  for(let i=0;i<48;i++){
-    const x=(i*169+t*(870+i*26))%1680-370
-    rect(color,x,(i*119)%720,35+i*4,i%4===0?2:.6)
-  }
+// Dominant attacks measured on the two crossfaded piano passages, in seconds.
+const notes=[1.04,1.92,3.71,5.51,7.35,8.39,10.03,10.49,10.90,11.30,11.68,12.11,12.83,13.97,14.34,14.71,15.08,15.44,15.82,16.2,16.56,16.89,18.19,18.9,19.3,20.35,20.76,21.43,21.83,22.25,22.6,24.23,24.95,25.33,26.58,26.94,27.49,28.14,28.56,29,29.45,29.89]
+const beats=[
+ [0,'tunnel','','amber'],[1.92,'rl','','sun'],[3.71,'wave','RAM LOKESH','amber'],
+ [5.51,'cloud','CLOUD ENGINEERING','pearl'],[7.35,'torus','DEVOPS','blue'],
+ [8.39,'branch','FORKLINE','amber'],[10.03,'loop','DEVOPS LEARNING PORTAL','blue'],
+ [11.68,'coins','EXPENSE TRACKER','mint'],[12.83,'school','UNIVERSITY MANAGEMENT','sun'],
+ [14.34,'github','GITHUB','silver'],[15.82,'plus','OPEN SOURCE CONTRIBUTIONS','mint'],
+ [18.19,'microsoft','Microsoft','sun'],[20.35,'github','GitHub','silver'],
+ [21.83,'mongo','MongoDB','mint'],[24.23,'oracle','Oracle','red'],
+ [26.58,'helix','CLOUD  /  DEVOPS','amber'],[28.14,'tunnel','','purple'],
+ [29.89,'name','KARRILOKESH2006@GMAIL.COM','pearl'],[38,'name','','pearl']
+]
+const sky=Array.from({length:1450},()=>[rng()*tau,rng(),rng()])
+function transform(p,shape,t,u,col){
+ const a=p.angle,r=p.r,s=p.s
+ if(shapes[shape]){
+  const [x,y,z,tone,w]=shapes[shape][p.id]
+  const rot=(shape==='name'?.028:.32)*sin(u*1.53-.73)
+  const scale=shape==='name'?.94+.018*u:1.025-.063*sin(u*1.89-.85)
+  const shimmer=.68+.44*sin(x*.018+y*.009-t*4+p.twist*.38)+.22*sin(p.twist+t*5)
+  return [scale*x*cos(rot)+z*sin(rot),y*scale+sin(t*2+a)*1.1-30,z*cos(rot)*.38-x*sin(rot),tone,w*(.55+shimmer*.7)]
+ }
+ const angle=a+t*.56,d=2*PI*r,offset=s*2-1
+ if(shape==='wave'){
+  const x=1520*(r-.5)
+  return [x,sin(x*.006+t*2+offset*.8)*110+64*offset-22,170*cos(a+x*.006+t)+100*offset,col,.3+.58*s]
+ }
+ if(shape==='tunnel'){
+  const z=1-((p.spin-t*.46)%1+1)%1, rad=125+36*sin(4*a+t*2)+48*s
+  return [rad*cos(angle+.7*z),rad*sin(angle+.7*z),z*1510-490,col,.3+s]
+ }
+ if(shape==='loop'){
+  const tube=22+12*sin(6*a+t*3)+p.z*12
+  return [(278+tube*cos(d))*cos(angle),149*sin(angle*2)+tube*sin(d)-35,128*sin(angle)+tube*cos(d),col,.5+.75*s]
+ }
+ const b=shape==='helix'?3:1,m=a*b+t*.85
+ const radius=208+73*cos(d+3*a+t)+offset*9
+ return [radius*cos(m),radius*sin(m)*.61+72*sin(d+3*a+t)-25,155*sin(m)+68*cos(d+3*a+t),col,.5+.4*s]
 }
-function tunnel(t,color){
-  ctx.save()
-  ctx.translate(640,360)
-  ctx.rotate(.17*t)
-  for(let j=0;j<13;j++){
-    const u=((j/13+t*.26)%1)
-    const r=38+900*u*u
-    ctx.globalAlpha=Math.pow(u,.68)
-    circle(0,0,r,color,1.6,t*.7+j,t*.7+j+5.42)
-    for(let i=0;i<32;i++){
-      const a=i*Math.PI/16,delta=(i%4===0?18:6)*u
-      line([[r*Math.cos(a),r*Math.sin(a)],[(r+delta)*Math.cos(a),(r+delta)*Math.sin(a)]],white,1.25)
-    }
-  }
-  ctx.restore()
+function rect(color,x=0,y=0,w=1280,h=720){
+ c.fillStyle=color;c.fillRect(x,y,w,h)
 }
-// Different projected wire sculptures for releases, container labs, spending and records.
-function sculpture(index,t,color){
-  ctx.save()
-  ctx.translate(315,360)
-  const a=t*.83,b=.48+.33*Math.sin(t)
-  function project(x,y,z){
-    const u=x*Math.cos(a)-z*Math.sin(a),v=x*Math.sin(a)+z*Math.cos(a)
-    const d=820/(960+v*Math.cos(b)-y*Math.sin(b))
-    return [u*d,(y*Math.cos(b)+v*Math.sin(b))*d]
-  }
-  function point(u,v){
-    const angle=u*Math.PI*2,q=v*Math.PI*2
-    if (index===0) {
-      const r=156+60*Math.cos(q+angle*2)
-      return project(r*Math.cos(angle),60*Math.sin(q+angle*2)+50*Math.sin(2*angle),r*Math.sin(angle))
-    }
-    if(index===1){
-      const k=angle*.25+t*.5
-      const x=165*Math.sign(Math.cos(angle))*Math.sqrt(Math.abs(Math.cos(angle)))
-      const z=165*Math.sign(Math.sin(angle))*Math.sqrt(Math.abs(Math.sin(angle)))
-      return project(x*Math.cos(v*k)-z*Math.sin(v*k),v*330-165,z*Math.cos(v*k)+x*Math.sin(v*k))
-    }
-    if(index===2){
-      const r=156+27*Math.sin(3*angle+t)+15*Math.cos(4*q+t)
-      return project(r*Math.cos(angle),v*330-165+35*Math.cos(3*angle-t),r*Math.sin(angle))
-    }
-    const r=206*Math.sin(v*Math.PI)
-    return project(r*Math.cos(angle),206*Math.cos(v*Math.PI),r*Math.sin(angle))
-  }
-  for(let i=0;i<=28;i++){
-    const v=i/28
-    line(Array.from({length:73},(_,n)=>point(n/72,v)),i%7===0?white:color+'aa',i%7===0?1.8:.85)
-    if(i%2===0)line(Array.from({length:41},(_,n)=>point(v,n/40)),color+'66',.9)
-    const p=point((.11*t+v)%1,v)
-    circle(...p,2.4,white)
-  }
-  ctx.restore()
+function glow(x,y,r,color,opacity,sy=1){
+ c.save();c.translate(x,y);c.scale(1,sy)
+ const g=c.createRadialGradient(0,0,0,0,0,r)
+ g.addColorStop(0,'rgba('+color+','+opacity+')');g.addColorStop(1,'rgba('+color+',0)')
+ rect(g,-r,-r,r*2,r*2);c.restore()
 }
-function chapter(p,t,n){
-  const c=p.color
-  if(t<2){
-    image(p.cover,0,0,1280,720,1.1-.04*t)
-    const grad=ctx.createLinearGradient(0,0,850,480)
-    grad.addColorStop(0,'#07050ccb');grad.addColorStop(1,'#08071022')
-    rect(grad)
-    rect('#06070d88',0,520,1280,200)
-    word('0'+(n+1)+'   /   SELECTED WORK',44,78,24,650,t,c)
-    word(p.heading.toUpperCase(),35,282,184,1195,t-.08)
-    word(p.title,42,607,61,1170,t-.24)
-    word(p.subtitle,44,660,28,1100,t-.29,c)
-    for(let i=0;i<19;i++)rect(c,1120+i*6,40,1+(i%3),22+8*wave(i*.27+t))
-  } else {
-    const age=t-2
-    const row=age>=2?1:0
-    const sub=age%2
-    rect(black)
-    for(let x=0;x<630;x+=28)for(let y=0;y<720;y+=28)rect('#fff3',x,y,1.8,1.8)
-    sculpture(n,t,c)
-    text(p.heading.toUpperCase(),36,66,37,520,c)
-    text('0'+(n+1)+'   /   04',36,678,25,340)
-    rect(c,624,0,2,720)
-    for(let j=0;j<3;j++){
-      const id=j+3*row
-      const y=10+j*236
-      const k=ease((sub-.105*j)*2.7)
-      clip(635,y,635*k,228,()=>{
-        rect('#12111b',635,y,635,228)
-        image(p.panels[id],865,y,405,228)
-        text('/0'+(id+1),652,y+45,22,80,c)
-        word(p.features[id][0].toUpperCase(),652,y+185,40,194,sub-j*.105)
-      })
-    }
-    rect(c,0,715,624*age/4,5)
-  }
+function caption(label,y,size,tracking,f){
+ if(!label||f<=0)return
+ c.save();c.font=size+'px Lay';c.fillStyle='#fff8ee'
+ const letters=[...label],adv=letters.map(l=>c.measureText(l).width+tracking)
+ let x=640-(adv.reduce((a,b)=>a+b)-tracking)*.5
+ for(const [i,l] of letters.entries()){
+   const q=smooth(f*1.4-.36*i/letters.length)
+   c.globalAlpha=q;c.fillText(l,x, y+22*(1-q));x+=adv[i]
+ }
+ c.restore()
 }
+const width=stage.width,height=stage.height
+const bitmap=c.createImageData(width,height),rgba=bitmap.data
+const previous=new Float32Array(N*2)
+const fog=createCanvas(164,92),haze=fog.getContext('2d')
+let last=-10
 function render(t){
-  ctx.setTransform(3,0,0,3,0,0)
-  rect(black)
-  if(t<2 || t>=26){
-    const end=t>=26,age=end?t-26:t
-    tunnel(age,end?'#ad71ff':flame)
-    rect('#05050b66')
-    if(age<.46 && !end){
-      const w=85+age*560
-      ctx.drawImage(car,640-w/2,360-w*.12,w,w*.24)
-    } else {
-      const k=end?age:age-.4
-      word(profileData.name.toUpperCase(),37,431,198,1204,k)
-      word(end?profileData.email:profileData.role.toUpperCase(),45,498,40,1040,k-.12,flame)
-      ctx.drawImage(car,1060,465,173,42)
-      text(end?'GET IN TOUCH':'PORTFOLIO   /   2026',45,69,24,420)
-      text('RAM LOKESH     /     INDIA',1230,668,23,600,white,'right')
+ let j=0
+ while(beats[j+1][0]<=t)j++
+ const [start,from,title,tone]=beats[j],[end,to,,nextTone]=beats[j+1]
+ const u=t-start,duration=end-start
+ const transition=Math.min(1.04,duration*.49)
+ const shift=sat(1-(end-t)/transition)
+ const mix=smooth(shift), burst=sin(PI*mix)
+ const pulse=notes.reduce((v,a)=>t<a?v:Math.max(v,exp(-9*(t-a))),0)
+ const hue=colors[tone].map((v,i)=>Math.round(lerp(v,colors[nextTone][i],mix)))
+ const roll=.046*sin(t*2.45)+burst*(j%2?.42:-.42)
+ const sn=sin(roll),cs=cos(roll)
+ const focus=1+.036*pulse+.5*burst**4
+ const trace=t-last<.05
+ rgba.fill(0)
+ for(const p of particle){
+   let [x,y,z,rgb,w]=transform(p,from,t,u,colors[tone])
+   let red=rgb[0],green=rgb[1],blue=rgb[2]
+   if(shift>0){
+    const [X,Y,Z,cc,W]=transform(p,to,t,t-end,colors[nextTone])
+    const f=smooth(shift*1.36-.36*p.r),lift=sin(PI*f)
+    const a=p.angle+t*2.2,rad=(72+265*p.spin)*lift
+    x=lerp(x,X,f)+rad*cos(a)
+    y=lerp(y,Y,f)+.7*rad*sin(a)
+    z=lerp(z,Z,f)+lift*(1150*p.z+(j===0||j===4||j===15||j===16?560:0))
+    red=lerp(red,cc[0],f);green=lerp(green,cc[1],f);blue=lerp(blue,cc[2],f);w=lerp(w,W,f)
+   }
+   const zoom=focus*950/Math.max(40,950-z)
+   const sx=(640+(x*cs-y*sn)*zoom)*k,sy=(360+(x*sn+y*cs)*zoom)*k
+   const idx=p.id*2
+   const dx=trace?(previous[idx]-sx)*.46:0,dy=trace?(previous[idx+1]-sy)*.46:0
+   previous[idx]=sx;previous[idx+1]=sy
+   if(sx<24||sy<24||sx>width-24||sy>height-24)continue
+   const samples=Math.min(11,1+Math.floor((Math.abs(dx)+Math.abs(dy))*.24))
+   const brightness=(.38+.93*p.s**3)*w*(1+.36*pulse)*Math.min(1,zoom)/sqrt(samples)
+   const size=Math.min(4,Math.floor(k*(.42+.68*p.s**4)*sqrt(zoom)))
+   for(let m=0;m<samples;m++){
+    const xx=Math.round(sx+dx*m/samples),yy=Math.round(sy+dy*m/samples)
+    if(xx<6||xx>width-6||yy<6||yy>height-6)break
+    for(let v=-size;v<=size;v++)for(let a=-size;a<=size;a++){
+      const light=brightness*(1-(v*v+a*a)/((size+.68)**2))
+      if(light<=0)continue
+      const n=((yy+v)*width+xx+a)*4
+      rgba[n]+=light*red;rgba[n+1]+=light*green;rgba[n+2]+=light*blue;rgba[n+3]=255
     }
-  }else{
-    const n=Math.floor((t-2)/6)
-    chapter(projects[n],(t-2)%6,n)
-  }
-  // Luma slices and chromatic wipes, timed to two-bar accents.
-  const phase=((t+.21)%2)/.42
-  if(t>1.75 && t<26.24 && phase<1){
-    ctx.save()
-    ctx.globalAlpha=Math.sin(phase*Math.PI)*.55
-    streaks(t,'#b797ff')
-    ctx.restore()
-    ctx.save()
-    ctx.transform(1,0,-.28,1,0,0)
-    const x=phase*3200-1580
-    rect(black,x,0,1470,720)
-    rect('#b396ff',x-30,0,24,720)
-    rect(flame,x+1435,0,100,720)
-    rect(white,x+1546,0,12,720)
-    ctx.restore()
-  }
-  rect('#000000'+Math.round(255*clamp((t-27.68)*3.3)).toString(16).padStart(2,'0'))
+   }
+ }
+ last=t
+ c.setTransform(1,0,0,1,0,0);c.putImageData(bitmap,0,0)
+ c.scale(k,k)
+ c.globalCompositeOperation='destination-over'
+ rect('#04050b')
+ c.globalCompositeOperation='lighter'
+ haze.drawImage(stage,0,0,164,92)
+ c.globalAlpha=.35;c.drawImage(fog,0,0,1280,720);c.globalAlpha=1
+ glow(640,322,490,hue,.09+.07*burst,.74)
+ for(const [a,r,b] of sky){
+  const radius=90+((r+t*.032)%1)**2*830
+  const x=640+radius*cos(a+t*.083),y=360+.68*radius*sin(a+t*.083)
+  c.globalAlpha=.45*b*b*(.7+.3*sin(a*10+t*3))
+  rect('#fffbf2',x,y,1.3*b+.2,1.3*b+.2)
+ }
+ c.globalAlpha=1
+ const flareX=640+300*cos(t*1.58),flareY=302+144*sin(t*1.58)
+ const amount=.24+.61*pulse
+ glow(flareX,flareY,57,hue,amount);glow(flareX,flareY,245,hue,amount,.006)
+ glow(flareX,flareY,6,[255,250,220],1)
+ c.globalCompositeOperation='source-over'
+ const f=Math.min(sat(u*5+.12),1-smooth(shift*2.4))
+ const cert=j>=11&&j<=14
+ if(cert)caption('CERTIFIED',117,16,7,Math.min(1,(t-18)*3,(26.58-t)*3))
+ if(j===2)caption(title,572,47,9,f)
+ else if(j===17){
+  c.save();c.translate(640,330);c.scale(.94+.018*u,.94+.018*u)
+  c.globalAlpha=smooth((u-1.2)/1.9);c.fillStyle='#faf7f0';c.textAlign='center';c.font='151px Lay'
+  c.fillText('RAM LOKESH',0,56,1080);c.restore()
+  caption(title,493,19,4,smooth((u-.78)*1.4))
+ }
+ else caption(title,583,cert?56:30,cert?-.65:5,f)
+ const bars=45+315*(1-smooth(t/.83))
+ rect('#020307',0,0,1280,bars);rect('#020307',0,720-bars,1280,bars)
+ c.globalAlpha=smooth((t-34.6)/2.26);rect('#020307');c.globalAlpha=1
 }
-
-const h264=['-c:v','libx264','-pix_fmt','yuv420p','-preset','veryfast','-crf','18','-threads','6','-c:a','aac','-b:a','192k','-movflags','+faststart']
-const encoder=spawn(ffmpeg,['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','3840x2160','-r',String(fps),'-i','pipe:0','-f','s16le','-ar',String(rate),'-ac','2','-i',audioFile,...h264,'Ram-Lokesh-Showreel-4K.mp4','-vf','scale=1920:1080',...h264,root+'showreel.mp4'],{stdio:['pipe','inherit','inherit'],windowsHide:true})
-const finished=once(encoder,'exit')
-for(let f=0;f<duration*fps;f++){
-  render(f/fps)
-  if(!encoder.stdin.write(stage.data()))await once(encoder.stdin,'drain')
-  if(f%120===0)console.log('Rendered',f,'/',duration*fps)
+if(proof){
+ const sheet=createCanvas(1200,675),d=sheet.getContext('2d')
+ ;[1.3,2.55,4.4,5.92,7.53,8.96,10.47,12.02,13.26,16.57,18.81,20.78,22.51,24.72,27.12,32].forEach((t,i)=>{render(t);d.drawImage(stage,i%4*300,Math.floor(i/4)*169,300,169)})
+ writeFileSync('node_modules/.reel-tools/continuum.jpg',sheet.toBuffer('image/jpeg',94))
+}else{
+ const input=process.argv[2]
+ if(!input)throw Error('Provide the supplied piano recording as the first argument')
+ const audio='[1:a]asplit=2[a][b];[a]atrim=start=60.25:end=78.47,asetpts=PTS-STARTPTS[a1];[b]atrim=start=84.5:end=103.4,asetpts=PTS-STARTPTS[b1];[a1][b1]acrossfade=d=0.12:c1=tri:c2=tri,highpass=f=30,equalizer=f=180:t=q:w=1.2:g=1.2,equalizer=f=2800:t=q:w=1.2:g=-1,afade=t=in:d=0.12,afade=t=out:st=34:d=3,alimiter=limit=0.94:level=false,asplit=2[mix][web]'
+ const opts=['-c:v','libx264','-pix_fmt','yuv420p','-preset','veryfast','-crf','18','-threads','5','-c:a','aac','-b:a','256k','-movflags','+faststart','-t','37']
+ const enc=spawn(ffmpeg,['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','3840x2160','-r','30','-i','pipe:0','-i',input,'-filter_complex',audio,'-map','0:v','-map','[mix]',...opts,'Ram-Lokesh-Showreel-4K.mp4','-map','0:v','-map','[web]','-vf','scale=1920:1080:flags=bilinear',...opts,'-maxrate','11M','-bufsize','18M',root+'showreel.mp4'],{stdio:['pipe','inherit','inherit'],windowsHide:true})
+ const done=once(enc,'exit')
+ for(let f=0;f<1110;f++){
+  render(f/30)
+  if (f===75) writeFileSync(root+'continuum.jpg',stage.toBuffer('image/jpeg',90))
+  if(!enc.stdin.write(stage.data()))await once(enc.stdin,'drain')
+  if(f%150===0)console.log('Rendered',f/30,'seconds')
+ }
+ enc.stdin.end()
+ if((await done)[0])throw Error('Encoding failed')
 }
-encoder.stdin.end()
-if((await finished)[0]) throw Error('Video encoding failed')

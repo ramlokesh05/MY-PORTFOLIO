@@ -22,6 +22,7 @@ export const profileData = {
   metrics: [
     { label: 'Graduation', value: '2027' },
     { label: 'Live Projects', value: '4+' },
+    { label: 'Open source contributions', value: '150+' },
     { label: 'Certifications', value: '6' },
     { label: 'Status', value: 'Available' },
   ],
@@ -226,20 +227,38 @@ export const projectsData = [
     code: 'PRJ-01',
     title: 'Forkline',
     heading: 'Forkline',
-    color: '#55f9bd',
+    color: '#ffae70',
     subtitle: 'DevOps integration workspace',
     description: 'I’m building Forkline to bring repository activity, build results and infrastructure health into one project workspace. Release controls are still in development.',
     tags: ['React', 'TypeScript', 'Spring Boot', 'Jenkins', 'Docker', 'Prometheus', 'Grafana'],
-    image: './studio/mockups/forkline.webp',
+    image: './studio/editions/forkline.webp',
     complexity: 'High',
     status: 'In development',
     features: [
-      ['Projects', 'Organize integration settings and team access separately for each project.'],
-      ['Git activity', 'Inspect repository activity through the Gitea and Forgejo integrations.'],
-      ['Pipelines', 'Review Jenkins jobs and build results from the project workspace.'],
-      ['Checks', 'Test provider connections on the server and only mark them connected after a successful response.'],
-      ['Monitoring', 'Read metrics and alerts from configured Prometheus, Grafana and Nagios services.'],
-      ['Blue / green', 'Planned release controls will route traffic to a tested candidate and keep the previous version ready for rollback.'],
+      {
+        label: 'Projects', title: 'Project workspaces',
+        description: 'Give each project its own team and set of integrations. When you switch projects, the repository, build and monitoring settings stay with the team that uses them.',
+      },
+      {
+        label: 'Git activity', title: 'Git activity',
+        description: 'Connect a Gitea or Forgejo repository to the workspace. Check what changed in the code alongside the build results for that project.',
+      },
+      {
+        label: 'Pipelines', title: 'Build pipelines',
+        description: 'Review Jenkins jobs from the project workspace. If a build fails, compare the result with recent repository changes to decide where to start investigating.',
+      },
+      {
+        label: 'Checks', title: 'Connection checks',
+        description: 'Saving an integration starts a server-side test. Forkline waits for a successful response from the provider before it shows the connection as active.',
+      },
+      {
+        label: 'Monitoring', title: 'Service health',
+        description: 'Review metrics and alerts from Prometheus, Grafana and Nagios. Compare a change in service health with recent builds to narrow down what happened.',
+      },
+      {
+        label: 'Releases', title: 'Blue-green releases',
+        description: 'Planned for Forkline. Test a candidate release alongside the current version, then switch traffic over. Keep the previous version ready in case the team needs to roll back.',
+      },
     ],
   },
   {
@@ -247,7 +266,7 @@ export const projectsData = [
     code: 'PRJ-02',
     title: 'DevOps Learning Portal',
     heading: 'DevOps AI',
-    color: '#ff7737',
+    color: '#93ccff',
     subtitle: 'AI-Integrated Learning Portal',
     description:
       'A full stack AI-powered DevOps learning portal designed for students to learn and practice core DevOps concepts through interactive modules and practical workflows.',
@@ -260,14 +279,32 @@ export const projectsData = [
     tags: ['React', 'Node.js', 'Express.js', 'Azure', 'Docker', 'Jenkins', 'Maven', 'AI Integration'],
     github: 'https://github.com/ramlokesh05/DevOps-Learning-Portal-.git',
     live: 'https://devopslearn.vercel.app',
-    image: './studio/mockups/devops.webp',
+    image: './studio/editions/devops.webp',
     features: [
-      ['AI tutor', 'Ask the built-in AI assistant for help with a concept while working through a lesson.'],
-      ['Paths', 'Follow a sequence of lessons from DevOps fundamentals to deployment workflows.'],
-      ['Terminal', 'Try commands in the playground and see what each command does.'],
-      ['Labs', 'Work through practical exercises with Dockerfiles, YAML and container workflows.'],
-      ['Quizzes', 'Check your understanding with quizzes and prepare for oral exams with viva questions.'],
-      ['Progress', 'Review completed lessons and quiz results in the progress dashboard.'],
+      {
+        label: 'AI tutor', title: 'AI tutor',
+        description: 'Ask a question from the lesson you’re working on. For example, ask how a Docker image differs from a running container, then try the idea in a lab.',
+      },
+      {
+        label: 'Paths', title: 'Learning paths',
+        description: 'Start with the fundamentals and work toward a deployment. Each path puts lessons in order so students know which concepts to learn before tackling a practical exercise.',
+      },
+      {
+        label: 'Terminal', title: 'Practice terminal',
+        description: 'Type a command in the playground and inspect its output. Change a flag, run it again and compare the two results to see exactly what the option does.',
+      },
+      {
+        label: 'Labs', title: 'Hands-on labs',
+        description: 'Work through container exercises using Dockerfiles and YAML. Follow the steps of a simulated build to see how a code change moves through a pipeline.',
+      },
+      {
+        label: 'Quizzes', title: 'Quizzes and vivas',
+        description: 'Check your understanding with an interactive quiz. Then use the viva questions to practice explaining the same concepts aloud in your own words.',
+      },
+      {
+        label: 'Progress', title: 'Learning progress',
+        description: 'See completed lessons next to your quiz results. Use the two together to decide whether to revisit a topic or move on to the next practical exercise.',
+      },
     ],
     complexity: 'High',
   },
@@ -289,14 +326,32 @@ export const projectsData = [
     tags: ['React', 'Node.js', 'Express.js', 'MongoDB', 'AI Analytics', 'JWT'],
     github: 'https://github.com/ramlokesh05',
     live: null,
-    image: './studio/mockups/expenses.webp',
+    image: './studio/editions/expenses.webp',
     features: [
-      ['Log costs', 'Record a purchase when it happens and see the expense total update.'],
-      ['Categories', 'Group transactions by type to see where the money goes.'],
-      ['Budget', 'Compare spending with your budget and spot where you can cut back.'],
-      ['AI trends', 'Use AI analysis to identify spending patterns in your transaction history.'],
-      ['Privacy', 'JWT authentication protects account-specific expense records and routes.'],
-      ['Sync', 'Access the same MongoDB-backed ledger from the responsive web interface.'],
+      {
+        label: 'Log costs', title: 'Expense logging',
+        description: 'Record a purchase as soon as you make it. The total updates immediately, so you can see what that transaction added to your spending.',
+      },
+      {
+        label: 'Categories', title: 'Spending categories',
+        description: 'Group purchases by type to see what makes up your total. Separate recurring costs like transport from occasional purchases to understand where your money went.',
+      },
+      {
+        label: 'Budget', title: 'Budget tracking',
+        description: 'Compare what you’ve spent with your budget. Check how much room remains and which categories you could trim before your next purchase.',
+      },
+      {
+        label: 'AI trends', title: 'Spending trends',
+        description: 'AI analysis looks for patterns in your transaction history. Use those insights to spot recurring costs and decide which spending habits are worth changing.',
+      },
+      {
+        label: 'Privacy', title: 'Private records',
+        description: 'Each request to a protected account route needs a valid sign-in token. The server uses it to identify the account and keep its transactions separate from other users’ records.',
+      },
+      {
+        label: 'Sync', title: 'One ledger',
+        description: 'Add an expense on your phone and review it on a laptop. Both screens read from the same MongoDB ledger, so there’s no second copy to reconcile.',
+      },
     ],
     complexity: 'Medium',
   },
@@ -318,14 +373,32 @@ export const projectsData = [
     tags: ['C++', 'OOP', 'Data Structures', 'File I/O', 'Algorithm Design'],
     github: 'https://github.com/ramlokesh05',
     live: null,
-    image: './studio/mockups/university.webp',
+    image: './studio/editions/university.webp',
     features: [
-      ['Enrollment', 'Create a student record when a new student enrolls.'],
-      ['Grades', 'Record academic results against the correct student.'],
-      ['Search', 'Find individual records using a logarithmic lookup instead of reading every entry.'],
-      ['Reports', 'Generate grade reports from stored results without retyping student details.'],
-      ['Storage', 'Save and reload binary records with C++ file streams between sessions.'],
-      ['Records', 'Keep student information and related data organized with C++ classes and dynamic memory management.'],
+      {
+        label: 'Enrollment', title: 'Student enrollment',
+        description: 'Create a student’s record when they enroll. That entry becomes the starting point for recording grades, finding results and preparing reports.',
+      },
+      {
+        label: 'Grades', title: 'Grade entry',
+        description: 'Find the student’s record and enter their academic results. Keeping grades with the student’s details means the same information can feed directly into a report.',
+      },
+      {
+        label: 'Search', title: 'Record lookup',
+        description: 'Find a student without scanning the entire file. The lookup takes a logarithmic number of steps, so doubling the number of records adds very little search work.',
+      },
+      {
+        label: 'Reports', title: 'Grade reports',
+        description: 'Generate a report using the results already attached to the student’s record. Staff can reuse the enrollment details and grades without typing them again.',
+      },
+      {
+        label: 'Storage', title: 'Persistent storage',
+        description: 'C++ file streams write student records to a binary file called records.dat. Opening the system again loads those records so work can continue across sessions.',
+      },
+      {
+        label: 'Records', title: 'Record management',
+        description: 'C++ classes group a student’s information with their academic results. The program allocates memory as the collection grows and releases it when it’s no longer needed.',
+      },
     ],
     complexity: 'Medium',
   },

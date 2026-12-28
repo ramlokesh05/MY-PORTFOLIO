@@ -5,10 +5,10 @@ import { aboutData, profileData as profile, projectsData } from '../data/portfol
 import Fabric from './Fabric'
 import { media } from './media'
 import { PrintFilters, Headline, SectionHeading } from './Type'
-import { Project, ProjectViewer } from './Project'
+import { Project } from './Project'
 import { Education, Skills, Certifications } from './Background'
 import Cursor from './Cursor'
-import { Launch, Sound } from './Experience'
+import { Launch } from './Experience'
 import { ReelPreview, ReelPlayer } from './Reel'
 import { Contact, Message } from './Contact'
 
@@ -24,6 +24,15 @@ function useMotion() {
 
   useEffect(() => {
     const smooth = !reduced && new Lenis({ autoRaf: true, anchors: true, lerp: .105 })
+    let disposed = false
+    const anchor = document.getElementById(location.hash.slice(1))
+    if (anchor) document.fonts.ready.then(() => {
+      if (disposed) return
+      if (smooth) {
+        smooth.resize()
+        smooth.scrollTo(anchor, { immediate: true, force: true })
+      } else anchor.scrollIntoView()
+    })
     const reveal = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
         if (isIntersecting) target.classList.add('seen')
@@ -31,35 +40,52 @@ function useMotion() {
       }
     }, { rootMargin: '0px 0px -3% 0px' })
     document.querySelectorAll('[data-reveal]').forEach(el => reveal.observe(el))
-    const contact = document.querySelector('#contact')
-    const link = document.querySelector('.start')
     const hero = document.querySelector('.intro')
+    const home = document.querySelector('.home-mark')
     const projects = [...document.querySelectorAll('.project')]
-    const biography = document.querySelector('.manifesto')
-    const images = [...document.querySelectorAll('.portrait,.school-photo,.preview')]
-    const scroll = () => {
-      link.hidden = contact.getBoundingClientRect().top < innerHeight * .55 ||
-        (innerWidth < 1024 && scrollY > innerHeight * .75)
-      if (reduced) return
-      if (scrollY < innerHeight * 1.15) hero.style.setProperty('--offset', scrollY * .24 + 'px')
-      const bio = biography.getBoundingClientRect()
-      if (bio.top<innerHeight && bio.bottom>0) {
-        biography.style.setProperty('--read', Math.min(1, Math.max(0, (innerHeight*.93-bio.top)/(bio.height+.19*innerHeight))))
+    // Stagger lines that enter together. Group by their rendered baseline so
+    // line breaks follow the actual font and viewport without splitting words.
+    let lastLine = -Infinity
+    const lines = new IntersectionObserver(entries => {
+      const rows = new Map()
+      for (const {target, isIntersecting, boundingClientRect: rect} of entries) {
+        if (!isIntersecting && rect.top >= 0) continue
+        const y = Math.round(rect.top)
+        if (!rows.has(y)) rows.set(y, [])
+        rows.get(y).push(target)
+        lines.unobserve(target)
       }
-      for (const image of images) {
-        const rect = image.getBoundingClientRect()
+      const now = performance.now()
+      for (const [y, words] of [...rows].sort(([a],[b]) => a-b)) {
+        lastLine = y < 0 ? now : Math.min(now + 380, Math.max(now,lastLine + 74))
+        words.forEach((word,i) => {
+          word.style.setProperty('--wait', (lastLine-now+Math.min(i,9)*17)+'ms')
+          word.classList.add('read')
+        })
+      }
+    }, {rootMargin:'0px 0px -' + Math.round(innerHeight*.08) + 'px 0px'})
+    document.querySelectorAll('.manifesto span').forEach(word => lines.observe(word))
+    const images = [...document.querySelectorAll('.school-photo,.preview')]
+    const scroll = () => {
+      if (reduced) return
+      // Read geometry together before any style changes can invalidate it.
+      const imageRects = images.map(image => image.getBoundingClientRect())
+      const projectRects = projects.map(project => project.getBoundingClientRect())
+      home.classList.toggle('compact', scrollY > innerHeight * .4)
+      if (scrollY < innerHeight * 1.15) hero.style.setProperty('--offset', scrollY * .24 + 'px')
+      for (const [i, image] of images.entries()) {
+        const rect = imageRects[i]
         if(rect.top<innerHeight && rect.bottom>0) {
           const distance = (rect.top + rect.height/2 - innerHeight/2)/(innerHeight+rect.height)
           image.style.setProperty('--distance',distance)
           image.style.setProperty('--crop', Math.abs(distance))
         }
       }
-      for (const project of projects) {
-        const { top, height } = project.getBoundingClientRect()
+      for (const [i, project] of projects.entries()) {
+        const { top, height } = projectRects[i]
         if (top < innerHeight && top > -height) {
-          project.style.setProperty('--pan', -top * .22 + 'px')
+          project.style.setProperty('--pan', -top * .105 + 'px')
           project.style.setProperty('--depth', Math.abs(top / height))
-          project.style.setProperty('--drift', Math.abs(top) * .055 + 'px')
         }
       }
     }
@@ -67,8 +93,10 @@ function useMotion() {
     window.addEventListener('scroll', scroll)
     window.addEventListener('resize', scroll)
     return () => {
+      disposed = true
       if (smooth) smooth.destroy()
       reveal.disconnect()
+      lines.disconnect()
       window.removeEventListener('scroll', scroll)
       window.removeEventListener('resize', scroll)
     }
@@ -77,24 +105,15 @@ function useMotion() {
 }
 
 function Intro() {
-  const [alternate, setAlternate] = useState(false)
   return (
     <header id="intro" className="intro label">
       <div className="grid mast">
-        <button className="ignition" aria-label="Switch hero colors" title="Switch hero colors"
-          aria-pressed={alternate} onClick={() => setAlternate(value => !value)}>
-          <img className="mark" src={media('./studio/velocity.svg')} alt="" />
-        </button>
         <p className="bio">{profile.role} · India</p>
       </div>
       <div className="wordmark">
         <Headline as="h1" text={profile.name} fill />
       </div>
-      <div className="edges">
-        <a className="tape" href="#about">(Scroll)</a>
-        <a className="reel-link tape" href="#showreel">▶ Showreel</a>
-        <span>/01</span>
-      </div>
+
     </header>
   )
 }
@@ -105,11 +124,18 @@ function About() {
     <>
       <section className="about" id="about">
         <SectionHeading title="About me" number="02">Cloud architecture,<br />DevOps &amp; backend APIs.</SectionHeading>
-        <p className="manifesto large" style={{'--words': intro.split(' ').length}}>
+        <p className="manifesto large">
           {intro.split(' ').map((word, i) =>
-            <span key={i} style={{ '--i': i }}>{word} </span>
+            <span key={i} className={/^(Cloud|Architecture,|DevOps)$/.test(word) ? "emphasis" : undefined}><b>{word}</b> </span>
           )}
         </p>
+        <figure className="portrait" data-reveal="">
+          <img loading="lazy" src={media(profile.avatar)} alt="Ram Lokesh on the campus steps" />
+          <figcaption className="edges label">
+            <span>{profile.fullName}<br />{profile.role}</span>
+            <a href={media(profile.resumeUrl)} target="_blank" rel="noreferrer" className="tape">View résumé</a>
+          </figcaption>
+        </figure>
       </section>
       <section className="focus">
         <div className="grid" data-reveal="">
@@ -141,9 +167,8 @@ function Overlay({ panel, dismiss }) {
         <span>{panel.title}</span>
         <button className="tape" onClick={dismiss}>Close</button>
       </div>
-      {panel.type === 'project' && <ProjectViewer {...panel} />}
       {panel.type === 'reel' && <ReelPlayer />}
-      {panel.type === 'contact' && <Message />}
+      {panel.type === 'contact' && <Message topic={panel.title} />}
       {panel.content}
     </dialog>
   )
@@ -156,9 +181,10 @@ export default function Portfolio() {
     <>
       <PrintFilters />
       <Launch reduced={reduced} />
-      <Sound />
+      <a href="#intro" className="home-mark" aria-label="Ram Lokesh — Home">
+        <img src={media('./studio/rl.svg')} alt="" />
+      </a>
       {!reduced && <Cursor />}
-      <a href="#contact" className="start tape label">Start a project</a>
       <main>
         <div className="opening">
           <Fabric reduced={reduced} />
@@ -169,7 +195,9 @@ export default function Portfolio() {
         <Education />
         <Skills open={setPanel} />
         <section id="projects" aria-label="Selected projects">
-          {projectsData.map(project => <Project project={project} key={project.id} open={setPanel} />)}
+          {projectsData.map((project, i) => (
+            <Project project={project} key={project.id} position={i+1} total={projectsData.length} />
+          ))}
         </section>
         <Certifications open={setPanel} />
       </main>

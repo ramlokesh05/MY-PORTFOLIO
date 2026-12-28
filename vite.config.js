@@ -16,6 +16,9 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    // Exporting a master takes an exclusive Windows file lock. Only the
+    // embedded movie in public/studio needs to trigger a site refresh.
+    watch: { ignored: ['**/Ram-Lokesh-Showreel*.mp4', '**/Ram-Lokesh-Portfolio.html'] },
     // host: '0.0.0.0' // uncomment if you need external access
   },
 })

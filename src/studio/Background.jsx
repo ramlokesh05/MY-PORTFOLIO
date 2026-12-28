@@ -1,4 +1,4 @@
-import { aboutData, certificationsData, educationData, profileData as profile, skillGroupsData } from '../data/portfolioData'
+import { aboutData, certificationsData, educationData, skillGroupsData } from '../data/portfolioData'
 import { Headline, SectionHeading } from './Type'
 import { media } from './media'
 
@@ -63,17 +63,10 @@ export function Education() {
   return (
     <section className="background" id="education">
       <SectionHeading number="03" title="Education">Computer Science<br />&amp; Engineering.</SectionHeading>
-      <figure className="portrait">
-        <img loading="lazy" src={media(profile.avatar)} alt={profile.fullName} />
-        <figcaption className="edges label">
-          <span>{profile.fullName}<br />{profile.role}</span>
-          <a href={media(profile.resumeUrl)} target="_blank" rel="noreferrer" className="tape">View résumé</a>
-        </figcaption>
-      </figure>
       <div className="grid schools">
         {educationData.map(school => (
           <article key={school.id} data-reveal="">
-            <div className="school-photo"><img loading="lazy" src={media(school.image)} alt={school.institution} /></div>
+            <div className="school-photo crt"><img loading="lazy" src={media(school.image)} alt={school.institution} /></div>
             <p className="label">{school.year}</p>
             <h3>{school.institution}</h3>
             <p>{school.degree}</p>

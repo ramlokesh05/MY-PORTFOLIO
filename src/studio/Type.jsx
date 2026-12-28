@@ -38,7 +38,9 @@ export function Headline({ text, as = 'h2', fill = false }) {
     <Tag className="headline" aria-label={text} data-reveal="">
       <span className="letters" aria-hidden="true" ref={letters}>
         {[...text.toUpperCase()].map((letter, i) =>
-          <span className="letter" key={i} style={{ '--i': i }}>{letter}</span>
+          <span className="letter" key={i} style={{ '--i': i }}>
+            {as === 'h1' ? <span className="printed">{letter}</span> : letter}
+          </span>
         )}
       </span>
     </Tag>

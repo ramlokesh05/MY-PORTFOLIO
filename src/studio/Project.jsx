@@ -1,97 +1,143 @@
-import { useEffect, useState } from 'react'
-import { Headline } from './Type'
+import { useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import { media } from './media'
 
-function mockup(project, index) {
-  return media(project.image.replace('.webp', '-' + (index+1) + '.webp'))
+const number = n => String(n).padStart(2, '0')
+
+function still(project, index) {
+  return media(index === 0 ? project.image : project.image.replace('.webp', '-' + index + '.webp'))
 }
 
-function FeatureArt({ project, index }) {
-  return <img alt={project.title + ' — ' + project.features[index][0] + ' UI concept'}
-    loading="lazy" decoding="async" className="feature-art" src={mockup(project,index)} />
-}
-
-export function Project({ project, open }) {
-  const [preview, setPreview] = useState(null)
-  const show = index => open({ type: 'project', title: project.title, project, index })
+function Title({ text, cover }) {
+  const split = cover ? text.indexOf(' ') : text.lastIndexOf(' ')
   return (
-    <article className="project" id={project.id} aria-label={project.title} style={{ '--accent': project.color }}>
-      <img src={media(project.image)} loading="lazy" alt="" className="backdrop" />
-      {preview !== null && <img className="backdrop inspect" key={preview} alt="" src={mockup(project,preview)} />}
-      <div className="issue label"><span>/05</span> Selected work &nbsp; / &nbsp; {project.code}</div>
-      <Headline text={project.heading} />
-      <div className="strip" data-reveal="" onPointerLeave={() => setPreview(null)}>
-        {project.features.map(([feature], i) => (
-          <button key={feature} style={{ '--i': i }} onClick={() => show(i)}
-            onPointerEnter={e => { if (e.pointerType === 'mouse') setPreview(i) }}
-            onFocus={event => { if (event.target.matches(':focus-visible')) setPreview(i) }}
-            onBlur={() => setPreview(null)}
-            aria-haspopup="dialog" aria-label={project.title + ' — ' + feature}>
-            <FeatureArt project={project} index={i} />
-            <span className="caption">{feature}</span>
-          </button>
-        ))}
-      </div>
-      <div className="edges label">
-        <div className="metadata">
-          <button onClick={() => show(0)}>{project.title}</button>
-          <p>{project.status || project.subtitle}</p>
-          <p>{project.tags.slice(0, 3).join(' / ')}</p>
-        </div>
-        {project.live
-          ? <a className="tape" href={project.live} target="_blank" rel="noreferrer">See live ↗</a>
-          : <button className="tape" onClick={() => show(0)}>Explore ↗</button>}
-      </div>
-    </article>
+    <h2 className={cover ? 'cover-title' : 'feature-title'}>
+      {split < 0 ? text : <>{text.slice(0, split)}{' '}<em>{text.slice(split + 1)}</em></>}
+    </h2>
   )
 }
 
-export function ProjectViewer({ project, index }) {
-  const [current, setCurrent] = useState(index)
-  const count = project.features.length
-  const [name, description] = project.features[current]
-  function step(n) {
-    setCurrent(i => (i + n + count) % count)
-  }
-  useEffect(() => {
-    const key = event => {
-      if (event.key === 'ArrowLeft') setCurrent(i => (i + count - 1) % count)
-      if (event.key === 'ArrowRight') setCurrent(i => (i + 1) % count)
-    }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [count])
+function ProjectNotes({ project }) {
   return (
-    <div className="grid detail-layout" style={{ '--accent': project.color }}>
-      <div className="viewer">
-        <a key={current} className="scene" href={mockup(project,current)} target="_blank" rel="noreferrer"
-          aria-label={'Open ' + name + ' UI concept in 4K'}>
-          <FeatureArt project={project} index={current} />
-        </a>
-        <div className="controls label">
-          <button className="tape" onClick={() => step(-1)}>← Previous</button>
-          <span>0{current + 1} / 0{count}</span>
-          <button className="tape" onClick={() => step(1)}>Next →</button>
-        </div>
-      </div>
-      <div className="detail-copy">
-        <div aria-live="polite" key={name} className="feature-text">
-          <a href={mockup(project,current)} target="_blank" rel="noreferrer" className="label concept-link">View 4K UI mockup ↗</a>
-          <h2>{name}</h2>
-          <p>{description}</p>
-        </div>
-        <h3 className="label">{project.subtitle} {project.status && ' · ' + project.status}</h3>
-        <p>{project.description}</p>
-        {project.bullets && <details>
-          <summary>Technical details</summary>
-          <ul>{project.bullets.map(text => <li key={text}>{text}</li>)}</ul>
-        </details>}
-        <p>{project.tags.join(' / ')}</p>
-        <div className="actions label">
-          {project.github && <a href={project.github} className="tape" target="_blank" rel="noreferrer">GitHub ↗</a>}
-          {project.live && <a href={project.live} className="tape" target="_blank" rel="noreferrer">See live ↗</a>}
-        </div>
-      </div>
+    <div className="project-notes">
+      <p className="work-kicker">{project.title}</p>
+      <h2>Technical <em>details</em></h2>
+      <p className="project-intro">{project.subtitle}</p>
+      {project.bullets && <ul>{project.bullets.map(item => <li key={item}>{item}</li>)}</ul>}
+      <p className="tech-list">{project.tags.join('  /  ')}</p>
     </div>
+  )
+}
+
+export function Project({ project, position, total }) {
+  // The overview is frame zero. Keep one outgoing still behind the incoming
+  // one so decoding a large image never leaves the stage blank.
+  const count = project.features.length
+  const [{ index, previous, direction }, setFrame] = useState({index: 0, previous: null, direction: 1})
+  const [notes, setNotes] = useState(false)
+  const gesture = useRef(null)
+  const track = useRef(null)
+  const feature = project.features[index - 1]
+  const captionId = project.id + '-caption'
+  const items = ['Overview', ...project.features.map(item => item.label)]
+
+  function select(next, sign) {
+    setNotes(false)
+    setFrame(frame => next === frame.index ? frame : {
+      index: next, previous: frame.index, direction: sign ?? Math.sign(next - frame.index),
+    })
+  }
+
+  function step(sign) {
+    select((index + sign + items.length) % items.length, sign)
+  }
+
+  function onKeyDown(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    if (event.key === 'Escape') {
+      setNotes(false)
+      return
+    }
+    if (!['ArrowLeft','ArrowRight'].includes(event.key)) return
+    event.preventDefault()
+    const sign = event.key === 'ArrowRight' ? 1 : -1
+    const next = (index + sign + items.length) % items.length
+    select(next, sign)
+    if (track.current.contains(event.target)) track.current.children[next].focus({preventScroll:true})
+  }
+
+  function onPointerDown(event) {
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('a,button')) return
+    if (event.pointerType === 'mouse' && event.target.closest('.work-copy')) return
+    gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  function onPointerUp(event) {
+    const from = gesture.current
+    gesture.current = null
+    if (!from || event.pointerId !== from.id) return
+    const dx = event.clientX - from.x
+    const dy = event.clientY - from.y
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1)
+  }
+
+  return (
+    <article className="project" id={project.id} aria-label={project.title} aria-roledescription="carousel" tabIndex={-1}
+      style={{ '--accent': project.color, '--direction': direction }}
+      onKeyDown={onKeyDown} onPointerDown={onPointerDown} onPointerUp={onPointerUp}
+      onPointerCancel={() => { gesture.current = null }}>
+      <div className="work-stage" aria-hidden="true">
+        {previous !== null && <img key={'previous-' + previous} src={still(project,previous)} className="work-still outgoing"
+          alt="" draggable="false" />}
+        <img key={index} className={'work-still ' + (previous === null ? 'cover' : 'incoming')}
+          src={still(project,index)} alt="" draggable="false" loading={previous === null ? 'lazy' : 'eager'}
+          decoding="async" onLoad={event => event.currentTarget.classList.add('ready')} />
+      </div>
+      <div className="work-header">
+        <p><span>{number(position)} / {number(total)}</span> Selected work</p>
+        <div className="work-links">
+          {project.github && <a className="tape" href={project.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>}
+          {project.live && <a className="tape" href={project.live} target="_blank" rel="noreferrer">Live site <ArrowUpRight /></a>}
+          <button className="notes-toggle" onClick={() => setNotes(!notes)} aria-expanded={notes} aria-controls={captionId}>
+            {notes ? 'Close' : 'Details'} <Plus />
+          </button>
+        </div>
+      </div>
+      <div className="work-body" id={captionId}>
+        <div className="work-copy" aria-live="polite" aria-atomic="true">
+          <div key={notes ? 'notes' : index} className="work-caption">
+            {notes ? <ProjectNotes project={project} /> :
+              <>
+                <p className="work-kicker">
+                  {feature ? <>{project.title} <span>{number(index)} / {number(count)}</span></> : project.status || project.subtitle}
+                </p>
+                <Title text={feature?.title ?? project.title} cover={!feature} />
+                <p className="project-intro">{feature?.description ?? project.description}</p>
+              </>
+            }
+          </div>
+        </div>
+        <button className="advance" onClick={() => notes ? setNotes(false) : step(1)} aria-controls={captionId}>
+          {notes ? 'Back to project' : !feature ? 'Explore features' : index === count ? 'Back to overview' :
+            <>Next <span>{items[index + 1]}</span></>}
+          <ArrowRight aria-hidden="true" />
+        </button>
+      </div>
+      <div className="work-navigation">
+        <div ref={track} role="group" aria-label={project.title + ' features'} className="work-track">
+          {items.map((label, i) =>
+            <button key={label} onClick={() => select(i)} aria-current={index === i ? 'step' : undefined}
+              aria-label={label} aria-controls={captionId}>
+              {i > 0 && <span>{number(i)}</span>}<b>{label}</b>
+            </button>
+          )}
+        </div>
+        <div className="work-arrows">
+          <button aria-label="Previous slide" onClick={() => step(-1)} aria-controls={captionId}><ArrowLeft /></button>
+          <button aria-label="Next slide" onClick={() => step(1)} aria-controls={captionId}><ArrowRight /></button>
+        </div>
+      </div>
+    </article>
   )
 }

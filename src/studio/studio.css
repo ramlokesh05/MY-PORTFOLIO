@@ -77,7 +77,6 @@ img { display: block; max-width: 100% }
 }
 .tape:is(:hover,:focus-visible) { color: black }
 .tape:is(:hover,:focus-visible)::before { transform: rotate(-3deg) scaleX(1) }
-.start { position: fixed; top: var(--edge); right: var(--edge); z-index: 8; text-shadow: 0 1px 8px #0006 }
 .heading { padding-top: var(--edge); border-top: var(--rule) }
 .heading h2, .focus :is(h2,h3), .domains h3 { grid-column: 4/span 3 }
 .heading p { grid-column: 8/span 3 }
@@ -119,24 +118,8 @@ img { display: block; max-width: 100% }
 .fabric canvas { width: 100%; height: 100%; position: relative; z-index: 1; display: block }
 .fabric > div:has(canvas:not([hidden]))::after { display: none }
 .intro { height: 100svh; position: relative; overflow: clip }
-.mast.grid { display: flex; align-items: start; padding-top: var(--edge); text-shadow: 0 1px 6px #0005; animation: rise .95s .62s var(--ease) backwards }
-.mark, .directory .mark { width: 12rem }
-.ignition { padding: .55rem 0; margin-top: -.55rem }
-.ignition .mark { transition: transform .55s var(--ease), filter .55s }
-.ignition:is(:hover,:focus-visible) .mark {
-  transform: translateX(.85rem) skewX(-6deg);
-  filter: drop-shadow(-.4rem 0 #ff5529) drop-shadow(-.8rem 0 #8044e0);
-}
-.opening:has(.ignition[aria-pressed="true"]) .fabric > div { filter: hue-rotate(117deg) }
-.ignition[aria-pressed="true"] .mark { animation: race .82s var(--ease) }
-@keyframes race {
-  0% { transform: translateX(0) }
-  45% { transform: translateX(12vw) skew(-20deg); opacity: 0 }
-  46% { transform: translateX(-13rem); opacity: 0 }
-  100% { transform: translateX(0) }
-}
-.bio { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap }
-.reel-link { position: absolute; left: 50%; translate: -50% 0 }
+.mast.grid { display: flex; align-items: start; padding-top: var(--edge); text-shadow: 0 1px 6px #0005 }
+.bio { white-space: nowrap }
 .wordmark {
   position: absolute;
   top: 50%;
@@ -146,16 +129,15 @@ img { display: block; max-width: 100% }
 .wordmark .headline, footer .headline { font-size: 22.2rem }
 .wordmark .headline {
   letter-spacing: -.01em;
-  mask-image: var(--ink), radial-gradient(ellipse 9% 85% at var(--pointer, 42%) 65%, #0004, #000f);
-  mask-position: 0 0;
-  mask-composite: add;
-  animation: flecks .56s steps(4) infinite;
+  padding-block: .44em;
+  margin-block: -.44em;
+  filter: none;
 }
 .wordmark .letter:first-child { margin-right: .025em }
-.wordmark .letter {
-  transform: translateY(var(--bend, 0)) rotate(var(--tilt, 0deg)) scaleY(var(--stretch, 1));
-  transition: none;
-  text-shadow: 0 calc(.03em * var(--heat, 0)) 0 #ff692a, 0 calc(-.025em * var(--heat, 0)) 0 #8352fa;
+.wordmark .letter { transition: none; will-change: transform }
+.wordmark .printed {
+  display: block;
+  mask-image: var(--ink), linear-gradient(#fffd,#fffd);
 }
 .cursor { display: none }
 @media (hover: hover) and (pointer: fine) {
@@ -174,8 +156,10 @@ img { display: block; max-width: 100% }
   .cursor[data-mode="play"] .ring::before { content: 'PLAY'; font-size: 17px; color: black }
   .cursor:not([data-mode="point"]) .dot { opacity: 0 }
 }
-.intro .edges { animation: rise 1s .7s var(--ease) backwards }
-.intro .edges a { animation: pulse 2s ease-in-out infinite }
+
+.wordmark .letter { transform: translate3d(0,var(--bend,0px),0) rotate(var(--tilt,0deg)) scaleY(var(--stretch,1)) }
+.cursor[data-mode="lens"] .ring { width: clamp(65px,7.2vw,130px); height: clamp(65px,7.2vw,130px); background:white }
+.ring, .dot { will-change: transform }
 .manifesto { max-width: 140rem; margin: 20rem var(--edge) 0 }
 .manifesto span { display: inline-block; white-space: pre }
 .focus { padding: 8rem 0 2rem }
@@ -188,25 +172,14 @@ img { display: block; max-width: 100% }
   [data-reveal]:not(.seen) { opacity: 0 }
   .headline.seen .letter { animation: lift .95s calc(var(--i) * .035s) var(--ease) backwards }
   .wordmark .headline.seen .letter {
-    animation-name: ignition, flutter;
-    animation-duration: 1.15s, 4.7s;
-    animation-delay: calc(.48s + var(--i) * 42ms), calc(var(--i) * -.55s);
-    animation-timing-function: var(--ease), ease-in-out;
-    animation-iteration-count: 1, infinite;
+    animation: flutter 4.7s calc(var(--i) * -.55s) ease-in-out infinite;
   }
-  .seen:not(.headline,.strip,.manifesto) { animation: rise .9s var(--ease) backwards }
+  .seen:not(.headline,.manifesto) { animation: rise .9s var(--ease) backwards }
   .manifesto.seen span { animation: rise .8s calc(var(--i) * .02s) var(--ease) backwards }
-  .strip.seen button { animation: rise .8s calc(var(--i) * .04s) var(--ease) backwards }
 }
 @keyframes lift {
   from { transform: translateY(65%) rotate(5deg) scaleY(.6); clip-path: inset(0 0 100% 0) }
   to { transform: none; clip-path: inset(-6%) }
-}
-@keyframes ignition {
-  0% { clip-path: inset(100% 0 0); transform: translateY(65%) skewX(-18deg) scaleY(.25) }
-  48% { clip-path: inset(-6%); transform: translateY(-7%) skewX(4deg) scaleY(1.14) }
-  75% { transform: translateY(2%) skewX(-1deg) scaleY(.96) }
-  100% { clip-path: inset(-8%); transform: none }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(3rem) } }
 @keyframes pulse { 50% { opacity: .65 } }
@@ -216,20 +189,11 @@ img { display: block; max-width: 100% }
   0%, 100% { translate: 0 -.012em; rotate: -.5deg }
   50% { translate: 0 .01em; rotate: .5deg }
 }
-@keyframes flecks { to { mask-position: 177px 125px, 0 0 } }
 
 @media (max-width: 1023px) {
   :root { font-size: 1.42857vw; --edge: 1.4rem }
   .mast.grid { align-items: center; justify-content: space-between; padding-top: 2rem }
-  .mast .mark { width: 21vw }
-  .ignition { margin-block: -.55rem }
-  .ignition:is(:hover,:focus-visible) .mark { transform: none }
   .bio { position: static; translate: none; font-size: min(3.9vw, 1.7rem) }
-  .intro .edges { bottom: 2rem }
-  .intro .edges > :not(.reel-link) { display: none }
-  .reel-link { position: static; translate: none }
-  .directory .mark { width: 5rem }
-  .start { top: auto; bottom: 2rem }
   .headline, .wordmark .headline, footer .headline { font-size: 14.35vw }
   .large { font-size: 3.4rem; line-height: 1.06 }
   .heading, .focus .grid, .domains.grid { display: flex; flex-wrap: wrap; justify-content: space-between }
