@@ -17,7 +17,7 @@ void main(){
     vec3 up=vec3(0,0,1);
     mat3 rot=mat3(forward*cos(f)-up*sin(f),side,up*cos(f)+forward*sin(f));
     // The forward lower edge stays in contact with the stage during a fall.
-    float size=info.w<0.?.5:1.;
+    float size=info.w<0.?.5:(info.w>10.?1.38:1.);
     world=base.xyz+size*(rot*(point+vec3(-.153,0,1.0))+forward*.153);
     n=rot*normal;
     local=point;

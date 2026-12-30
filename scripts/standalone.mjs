@@ -4,7 +4,7 @@ import { profileData, educationData, certificationsData, projectsData } from '..
 
 const types = {
   '.pdf': 'application/pdf', '.jpg': 'image/jpeg', '.png': 'image/png',
-  '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.mp4': 'video/mp4',
+  '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.wav':'audio/wav',
 }
 const read = (path, encoding = 'utf8') => readFile(join('dist', path), encoding)
 const encoded = path => read(path, 'base64')
@@ -16,6 +16,7 @@ const media = [
   ...[...projectsData, ...educationData, ...certificationsData].map(item => item.image),
   ...projectsData.flatMap(p => p.features.map((_, i) => p.image.replace('.webp', '-' + (i+1) + '.webp'))),
   './studio/rl.svg', './studio/domino.jpg', './studio/showreel.mp4',
+  './studio/press.wav', './studio/arrival.wav',
 ]
 const files = {}
 for (const path of media) files[path] = [types[extname(path)], await encoded(path)]

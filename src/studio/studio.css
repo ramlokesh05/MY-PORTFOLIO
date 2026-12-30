@@ -92,8 +92,9 @@ img { display: block; max-width: 100% }
 }
 .letters { display: block; width: max-content; transform: scaleX(var(--fit, 1)); transform-origin: left }
 .letter { display: inline-block; vertical-align: top; transition: transform .7s var(--ease) }
-.opening { position: relative; isolation: isolate; background: var(--dark) }
-.fabric { position: absolute; inset: 0; z-index: -1; pointer-events: none }
+#root { isolation: isolate }
+.opening { position: relative }
+.fabric { position: fixed; inset: 0; z-index: -1; pointer-events: none }
 .fabric > div {
   transition: filter .8s var(--ease);
   position: sticky;
@@ -113,7 +114,7 @@ img { display: block; max-width: 100% }
   inset: 0;
   pointer-events: none;
 }
-.fabric > div::before { background: var(--dark); opacity: var(--shade, 0) }
+.fabric > div::before { background: var(--dark); opacity: calc(.78 * var(--shade, 0)) }
 .fabric > div::after { background: var(--grain); mix-blend-mode: overlay; animation: static .4s steps(3) infinite }
 .fabric canvas { width: 100%; height: 100%; position: relative; z-index: 1; display: block }
 .fabric > div:has(canvas:not([hidden]))::after { display: none }

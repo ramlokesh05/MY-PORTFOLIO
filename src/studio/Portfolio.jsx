@@ -16,6 +16,7 @@ const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 function useMotion() {
   const [reduced, setReduced] = useState(preference.matches)
+  const scroller = useRef(null)
   useEffect(() => {
     const change = () => setReduced(preference.matches)
     preference.addEventListener('change', change)
@@ -24,6 +25,7 @@ function useMotion() {
 
   useEffect(() => {
     const smooth = !reduced && new Lenis({ autoRaf: true, anchors: true, lerp: .105 })
+    scroller.current = smooth
     let disposed = false
     const anchor = document.getElementById(location.hash.slice(1))
     if (anchor) document.fonts.ready.then(() => {
@@ -65,7 +67,7 @@ function useMotion() {
       }
     }, {rootMargin:'0px 0px -' + Math.round(innerHeight*.08) + 'px 0px'})
     document.querySelectorAll('.manifesto span').forEach(word => lines.observe(word))
-    const images = [...document.querySelectorAll('.school-photo,.preview')]
+    const images = [...document.querySelectorAll('.school-photo,.preview,.portrait')]
     const scroll = () => {
       if (reduced) return
       // Read geometry together before any style changes can invalidate it.
@@ -83,6 +85,7 @@ function useMotion() {
       }
       for (const [i, project] of projects.entries()) {
         const { top, height } = projectRects[i]
+        project.classList.toggle('in-view', top < innerHeight && top > -height)
         if (top < innerHeight && top > -height) {
           project.style.setProperty('--pan', -top * .105 + 'px')
           project.style.setProperty('--depth', Math.abs(top / height))
@@ -94,6 +97,7 @@ function useMotion() {
     window.addEventListener('resize', scroll)
     return () => {
       disposed = true
+      scroller.current = null
       if (smooth) smooth.destroy()
       reveal.disconnect()
       lines.disconnect()
@@ -101,7 +105,11 @@ function useMotion() {
       window.removeEventListener('resize', scroll)
     }
   }, [reduced])
-  return reduced
+  function resetScroll() {
+    if (scroller.current) scroller.current.scrollTo(0, { immediate: true, force: true })
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+  return { reduced, resetScroll }
 }
 
 function Intro() {
@@ -131,6 +139,7 @@ function About() {
         </p>
         <figure className="portrait" data-reveal="">
           <img loading="lazy" src={media(profile.avatar)} alt="Ram Lokesh on the campus steps" />
+          <img loading="lazy" src={media(profile.avatar)} alt="" className="print-layer" />
           <figcaption className="edges label">
             <span>{profile.fullName}<br />{profile.role}</span>
             <a href={media(profile.resumeUrl)} target="_blank" rel="noreferrer" className="tape">View résumé</a>
@@ -176,18 +185,18 @@ function Overlay({ panel, dismiss }) {
 
 export default function Portfolio() {
   const [panel, setPanel] = useState(null)
-  const reduced = useMotion()
+  const { reduced, resetScroll } = useMotion()
   return (
     <>
       <PrintFilters />
-      <Launch reduced={reduced} />
+      <Fabric reduced={reduced} />
+      <Launch reduced={reduced} resetScroll={resetScroll} />
       <a href="#intro" className="home-mark" aria-label="Ram Lokesh — Home">
         <img src={media('./studio/rl.svg')} alt="" />
       </a>
       {!reduced && <Cursor />}
       <main>
         <div className="opening">
-          <Fabric reduced={reduced} />
           <Intro />
           <About />
           <ReelPreview reduced={reduced} onPlay={() => setPanel({ type: 'reel', title: 'Showreel' })} />

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { profileData as profile } from '../data/portfolioData'
 import { Headline } from './Type'
 import { media } from './media'
+import Orbit from './Orbit'
 
 export function Contact({ open }) {
   return (
@@ -9,14 +10,13 @@ export function Contact({ open }) {
       <div className="grid contact-heading label">
         <span>/07</span><h2>Contact</h2><a href="#intro" className="tape">{profile.name}</a>
       </div>
-      <div className="grid invitation large" data-reveal="">
-        <p>Got a project in mind?<br />Let's build it together.</p>
-      </div>
-      <div className="contact-options grid">
-        <div>
-          <button className="label" aria-haspopup="dialog"
-            onClick={() => open({ type: 'contact', title: 'Say hello' })}>Say hello ↗</button>
-        </div>
+      <div className="grid invitation">
+        <p data-reveal="">Got a project in mind?<br />Let's build it <em>together.</em></p>
+        <button className="hello" aria-haspopup="dialog"
+          onClick={() => open({ type: 'contact', title: 'Say hello' })}>
+          <Orbit />
+          <span>Say hello <b aria-hidden="true">↗</b></span>
+        </button>
       </div>
       <div className="grid email large" data-reveal="">
         <span>E:</span><a href={profile.socials.email}>{profile.email}</a>
@@ -34,7 +34,9 @@ export function Contact({ open }) {
           <a className="tape" href={media(profile.resumeUrl)} download={profile.resumeDownloadName}>Download résumé</a>
         </div>
       </div>
-      <Headline text={profile.name} as="div" fill />
+      <a className="signature-link" href="#intro" aria-label="Ram Lokesh — Back to top">
+        <Headline text={profile.name} as="div" fill />
+      </a>
       <div className="credits label">
         <p>© 2026 {profile.fullName}<br />All rights reserved</p>
         <p>From India</p>

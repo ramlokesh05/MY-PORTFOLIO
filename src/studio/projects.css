@@ -130,13 +130,14 @@
   margin-left: -.04em;
   font-size: clamp(72px, min(10vw,18svh), 245px);
   font-weight: 600;
-  line-height: .91;
-  letter-spacing: -.06em;
+  line-height: .96;
+  letter-spacing: -.027em;
+  word-spacing: .04em;
 }
 .work-copy h2 em {
   font-family: Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  letter-spacing: -.075em;
+  letter-spacing: -.045em;
   font-size: .96em;
 }
 #devops .cover-title em, #university-management .cover-title em { display: block; font-size: .675em; margin: .09em 0 0 .02em }
@@ -145,7 +146,7 @@
 .project-intro, .project-notes ul, .tech-list {
   font-size: clamp(18px,min(1.62vw,3.25svh),38px);
   line-height: 1.23;
-  letter-spacing: -.018em;
+  letter-spacing: -.005em;
   max-width: 26em;
   margin-top: clamp(20px,3.6svh,54px);
   text-wrap: pretty;
@@ -209,6 +210,12 @@
 .work-arrows svg { width: 46%; height: auto; stroke-width: 1.45 }
 .work-arrows button:is(:hover,:focus-visible) { background: var(--accent); border-color: var(--accent); color: #08090b }
 @media (prefers-reduced-motion:no-preference) {
+  .work-stage { animation: project-sway 18s ease-in-out infinite alternate paused }
+  .in-view .work-stage { animation-play-state: running }
+  @keyframes project-sway {
+    from { transform: scale(1) }
+    to { transform: scale(1.055) translateX(-.7%) }
+  }
   .work-caption > * { animation: caption-slide .72s var(--ease) both }
   .work-caption > h2 { animation-delay: .07s }
   .work-caption > .project-intro { animation-delay: .14s }
@@ -255,6 +262,10 @@
   .work-track button:first-child b { font-size: 0 }
   .work-track button:first-child b::after { content: 'All'; font-size: min(3.1vw,14px) }
   .project .advance { margin-top: 20px }
+}
+@media (max-width: 380px) {
+  .work-track { gap: 2px }
+  .work-track button { min-width: 21px }
 }
 @media (max-height: 550px) and (orientation:landscape) {
   .project { padding-block: 15px }

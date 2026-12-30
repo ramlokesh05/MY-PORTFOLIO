@@ -49,7 +49,7 @@ const phrases={}
 function phrase(id,words){
   const line=[]
   for(const [style,str] of words){
-    const em=style==='tag'?110:280, tracking=style==='tag'?.235:-.057
+    const em=style==='tag'?104:242, tracking=style==='tag'?.255:style==='cap'?.055:-.026
     pen.font=style==='tag'?em+'px Lay':style==='i'?'italic '+em+'px GiorgioItalic':em+'px Giorgio'
     const width=s=>pen.measureText(s).width
     Array.from(str).forEach((ch,k)=>{
@@ -73,17 +73,22 @@ function phrase(id,words){
 function headline(id,roman,slant=''){
   phrase(id,[['r',roman],['i',slant]])
 }
-headline('signature','Ram ','Lokesh')
+phrase('signature',[['cap','RAM LOKESH']])
+phrase('first',[['cap','RAM']])
+phrase('last',[['cap','LOKESH']])
 headline('role','Cloud',' & DevOps')
 headline('forkline','','Forkline')
-headline('devops','DevOps',' AI')
-headline('expenses','Expense',' Tracker')
-headline('university','University',' Management')
+headline('devops','DevOps')
+headline('devops2','','Learning Portal')
+headline('expenses','Expense')
+headline('expenses2','','Tracker')
+headline('university','University')
+headline('university2','','Management')
 headline('contributions','Open source',' contributions')
-for(const title of ['Microsoft','GitHub','MongoDB','Oracle'])headline(title,'',title)
+for(const title of ['Microsoft','GitHub','MongoDB','Oracle'])headline(title,title)
 const tags={
   focus:'ENGINEER    /    INDIA',contact:'KARRILOKESH2006@GMAIL.COM',
-  fork:'PROJECT   01    /    04',learn:'PROJECT   02    /    04',
+  fork:'PROJECT   01    /    04',learn:'PROJECT   02    /    04     +     AI',
   money:'PROJECT   03    /    04',records:'PROJECT   04    /    04',
   cert:'CERTIFIED',
 }

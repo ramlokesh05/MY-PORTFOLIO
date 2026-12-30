@@ -96,10 +96,10 @@ export default function Fabric({ reduced }) {
       if (!visible || !surface) return
       if (!reduced) frame = requestAnimationFrame(draw)
       // Draw a single frame behind the opaque intro, then resume before its fade.
-      if (opening && (!opening.isConnected || now - start >= 940)) opening = null
+      if (opening && (!opening.isConnected || now - start >= 1080)) opening = null
       if (opening && last >= 0) return
       const active = progress < 1 && Math.abs(targetX - trail[6]) + Math.abs(targetY - trail[7]) > .0005
-      if (!reduced && !scrolled && !active && now - last < (progress >= 1 ? 55 : 30)) return
+      if (!reduced && !scrolled && !active && now - last < (progress >= 1 ? 36 : 24)) return
       scrolled = false
       const dt = Math.min(55, now-last)
       last = now
@@ -137,15 +137,22 @@ export default function Fabric({ reduced }) {
       cancelAnimationFrame(frame)
       draw(performance.now())
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
+    function visibility() {
+      visible = !document.hidden && !document.querySelector('dialog[open]')
       cancelAnimationFrame(frame)
       // Avoid displaying a cleared drawing buffer after an offscreen resize.
       if (visible) last = -100
       draw(performance.now())
+    }
+    const observer = new MutationObserver(visibility)
+    // React removes the dialog before cleanup closes it. Watch its parent
+    // too so a removed dialog never leaves the moving background paused.
+    observer.observe(document.getElementById('root'), {
+      subtree:true, childList:true, attributes:true, attributeFilter:['open'],
     })
-    observer.observe(element.parentNode)
+    document.addEventListener('visibilitychange',visibility)
     resize()
+    visibility()
     window.addEventListener('resize', resize)
     window.addEventListener('scroll', updateScroll)
     if (!reduced) window.addEventListener('pointermove', point)
@@ -153,6 +160,7 @@ export default function Fabric({ reduced }) {
     element.addEventListener('webglcontextrestored', restore)
     return () => {
       observer.disconnect()
+      document.removeEventListener('visibilitychange',visibility)
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', resize)
       window.removeEventListener('scroll', updateScroll)

@@ -1,36 +1,49 @@
+.sound-deck {
+  position:absolute; top:calc(100svh - var(--edge) - 40px); left:var(--edge);
+  display:flex; gap:3px; z-index:5; color:#fff;
+}
+.sound-deck button {
+  display:grid; place-items:center; width:40px; height:40px;
+  transition:transform .35s var(--ease), opacity .25s; opacity:.8;
+}
+.sound-deck button:hover { opacity:1; transform:translateY(-3px) }
+.sound-deck svg { width:19px; stroke-width:1.75 }
 .launch.label {
   position:fixed; inset:0; width:100%; height:100dvh; display:grid; place-items:center;
   overflow:hidden; z-index:15; isolation:isolate; color:#fff9ef;
-  background:radial-gradient(ellipse 60vmin 48vmin at 52% 43%,#412939,transparent 85%),#05060c;
-  animation: end-title .68s 1.07s ease-in-out forwards;
+  animation: release 2.18s linear both;
 }
+.orbit { display:block; width:100%; height:100%; position:absolute; inset:0; pointer-events:none }
+.launch::before {
+  content:''; position:absolute; inset:0; background:#07050d;
+  animation:prime .35s forwards;
+}
+@keyframes prime { 0%,90% {opacity:1} 100% {opacity:0} }
 .launch::after {
-  content:''; position:absolute; inset:0; background:var(--grain); opacity:.08; pointer-events:none;
+  content:''; position:absolute; inset:0; background:var(--grain); pointer-events:none;
+  mix-blend-mode:overlay; animation:emulsion 1.84s forwards;
 }
-.eclipse {
-  position:absolute; width:57vmin; aspect-ratio:1; border-radius:50%;
-  background:radial-gradient(circle at 51% 59%, #030409 42%, #0a0b13 66%, #513129 80%);
-  box-shadow:0 -1px 1px #fff1c3,0 -1vmin 3vmin #ff964640,0 -4vmin 15vmin #e8823133,0 2vmin 6vmin #101c346b;
-  animation: transit 1.75s both;
+@keyframes emulsion { 0%,65% {opacity:.31} 100% {opacity:0} }
+.launch ~ .cursor .ring { width:12px; height:12px; opacity:.65 }
+.launch .flare {
+  position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse 56% 18% at 50% 50%,#fcb35950,transparent),
+    radial-gradient(ellipse 50% .19% at center,#ffefbc,transparent);
+  animation:ignition .65s .97s both;
 }
-.eclipse i { position:absolute; inset:0; animation: sweep 1.55s cubic-bezier(.2,.52,.46,1) both }
-.eclipse i::before, .eclipse i::after {
-  content:''; position:absolute; left:50%; top:0; translate:-50% -50%;
-  background: radial-gradient(closest-side,#fff 0 3%,#ffedba 6%,#ffb166aa 18%,#ff7a3822 45%,transparent);
-  width:33vmin; height:33vmin;
-}
-.eclipse i::after { width:75vmin; height:.48vmin; animation: sweep 1.55s cubic-bezier(.2,.52,.46,1) both reverse }
-.launch span { position:absolute; bottom:max(18px,var(--edge)); right:max(18px,var(--edge)); font-size:clamp(12px,1vw,20px) }
-.launch ~ main .mast { animation: rise .56s 1.48s var(--ease) backwards }
+.launch .skip { position:absolute; bottom:max(18px,var(--edge)); right:max(18px,var(--edge)); font-size:clamp(12px,1vw,20px) }
+.launch ~ main .mast { animation: rise .65s 1.78s var(--ease) backwards }
 .launch ~ main .wordmark .headline.seen .letter {
-  animation: arrive .86s calc(1.18s + max(4.5 - var(--i),var(--i) - 4.5) * .038s) var(--ease) backwards;
+  animation: arrive .95s calc(1.31s + abs(4.5 - var(--i)) * .06s) var(--ease) both;
 }
-@keyframes end-title { to {opacity:0; pointer-events:none} }
-@keyframes sweep { from {transform:rotate(-68deg)} to {transform:rotate(68deg)} }
-@keyframes transit {
-  0% {opacity:0; transform:scale(.69); animation-timing-function:cubic-bezier(.2,.68,.2,1)}
-  60% {opacity:1; transform:scale(1); animation-timing-function:cubic-bezier(.68,0,.9,.45)}
-  100% {transform:scale(5)}
+@keyframes ignition {
+  0% {opacity:0; scale:.01 1}
+  36% {opacity:1; scale:1}
+  100% {opacity:0; scale:1.4 4}
+}
+@keyframes release {
+  0%,78% { opacity:1 }
+  100% { opacity:0; pointer-events:none }
 }
 .home-mark {
   --size:clamp(45px,5vw,90px);
@@ -41,19 +54,19 @@
 .home-mark.compact { scale:.78 }
 .home-mark img { width:100%; transition:transform .4s var(--ease) }
 .home-mark:is(:hover,:focus-visible) img { transform:skewX(-8deg) scale(1.12) }
-.launch ~ .home-mark { animation:dock 1.96s both; pointer-events:none }
+.launch ~ .home-mark { animation:dock 1.94s both; pointer-events:none; scale:1; transition:none }
 @keyframes dock {
-  0%, 55% {
+  0%, 59% {
     transform:translate3d(calc(50vw - var(--edge)),calc(50dvh - var(--edge)),0) translate(-50%,-50%);
-    width:15vmin;
+    width:14vmin;
     animation-timing-function:cubic-bezier(.75,0,.12,1);
   }
-  0% {opacity:0}
-  24% {opacity:1}
+  0% {opacity:0; rotate:-12deg; filter:blur(7px)}
+  29% {opacity:1; rotate:0deg; filter:blur(0)}
   100% {width:var(--size);transform:translate3d(0,0,0);opacity:1}
 }
 @keyframes arrive {
-  from { opacity:0; transform:perspective(650px) translate3d(calc((4.5 - var(--i)) * 20%),.23em,-130px) rotateX(-55deg) }
+  from { opacity:0; transform:perspective(900px) translate3d(calc((4.5 - var(--i)) * 82%),0,-380px) rotateY(65deg) }
   to { opacity:1; transform:none }
 }
 .mast.grid { justify-content:flex-end }
@@ -101,9 +114,6 @@
 .preview .play { z-index: 4 }
 .preview:hover .play { opacity: 1 }
 
-.contact-options > div { grid-column: 5/-1; display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 3rem }
-.contact-options button { padding: .75em 1em; border: 1px solid currentColor; border-radius: 5em; transition: background .2s, color .2s, transform .3s }
-.contact-options button:hover { background: #ff9a57; color: #140e13; transform: translateY(-3px) }
 .panel-contact { margin: auto; width: min(95vw,740px); height: fit-content; max-height: 94dvh; border: var(--rule); border-radius: 16px }
 .panel-contact .message { padding: 26px; font-size: 17px }
 .panel-contact .message h2 { font-size: clamp(32px,4vw,58px); line-height: 1.1 }
@@ -113,8 +123,6 @@
 .panel-contact .bar { padding: 16px 26px }
 .panel-contact::backdrop { backdrop-filter: blur(10px) }
 @media(max-width:1023px) {
-  .contact-options > div { grid-column: 1/-1 }
-  .contact-options button { font-size: clamp(11px,2vw,16px) }
   .mast .bio { font-size: min(3.7vw,18px) }
 
 }
@@ -151,13 +159,20 @@
 }
 .about .portrait img {
   object-position:48% 6%;
-  filter: contrast(1.09) saturate(.78) brightness(.98);
   scale:1;
+}
+.about .portrait .print-layer {
+  position:absolute; inset:0; filter:url(#dusk-print); pointer-events:none;
+  opacity:var(--ink-level,1); transition:opacity .85s var(--ease);
 }
 .about .portrait::before {
   content:''; position:absolute; inset:0; pointer-events:none; z-index:1;
-  background: linear-gradient(120deg, #ffb977dd 0%, #f5c194dc 27%, #547988d9 80%, #1b4b5be0), var(--grain);
-  mix-blend-mode:soft-light; opacity:.62;
+  background:radial-gradient(#210c45a8 .7px,transparent 1px) 0 0 / 4px 4px,var(--grain);
+  mix-blend-mode:soft-light; opacity:calc(.6 * var(--ink-level,1)); transition:opacity .7s;
+}
+.about .portrait:is(:hover,:focus-within) { --ink-level:0 }
+@media (hover:none) and (prefers-reduced-motion:no-preference) {
+  .about .portrait { --ink-level:clamp(0,(var(--crop,.4) - .035) * 6,1) }
 }
 .about .portrait { isolation:isolate }
 .about .portrait::after {
@@ -183,4 +198,88 @@
     transition:transform .92s var(--ease) var(--wait,0s),opacity .47s ease-out var(--wait,0s);
   }
   .manifesto .read b { transform:none }
+}
+
+
+/* The orbit returns as a pointer-driven contact button. */
+footer .invitation {
+  margin-top:clamp(25px,4vw,84px);
+  align-items:center;
+  position:relative;
+}
+footer .invitation p {
+  grid-column:5/-1;
+  grid-row:1;
+  font-size:5.95vw;
+  line-height:.99;
+  letter-spacing:-.036em;
+}
+.invitation em {
+  font:italic 1.04em/.9 Georgia, serif;
+  color:#ffbc89; letter-spacing:-.056em;
+}
+.hello {
+  grid-column:1/5; grid-row:1; position:relative;
+  width:100%; aspect-ratio:1; display:grid; place-items:center;
+  font-size:clamp(16px,1.6vw,34px);
+  isolation:isolate; border-radius:50%;
+}
+.hello::before {
+  position:absolute; inset:5%; content:''; border-radius:50%; z-index:-1;
+  background:radial-gradient(closest-side,#f86a3917,#d36a492b,transparent);
+  transition:scale .7s var(--ease);
+}
+.hello span { display:flex; gap:.38em; align-items:center; transition:transform .6s var(--ease); text-shadow:0 0 .45em #000 }
+.hello b { font-weight:inherit; color:#ffb078; transition:transform .48s var(--ease) }
+.hello .orbit { transition:transform .9s var(--ease) }
+.hello:is(:hover,:focus-visible) .orbit { transform:scale(1.12) rotate(28deg) }
+.hello:is(:hover,:focus-visible) span { transform:scale(1.1) }
+.hello:is(:hover,:focus-visible) b { transform:translate(20%,-20%) }
+.hello:is(:hover,:focus-visible)::before { scale:1.25 }
+footer .email { margin-top:2.5vw; font-size:min(4.18vw,95px) }
+footer .email a {
+  position:relative; transition:color .4s ease;
+}
+footer .email a::after {
+  content:''; position:absolute; left:0; right:0; bottom:.05em; height:.03em;
+  background:linear-gradient(90deg,#ac81ff,#ff9454); scale:0 1;
+  transform-origin:left; transition:scale .65s var(--ease);
+}
+footer .email a:is(:hover,:focus-visible) { color:#ffbe8c; opacity:1 }
+footer .email a:is(:hover,:focus-visible)::after { scale:1 1 }
+footer .directory.grid { margin-block:clamp(48px,7vw,164px); padding-top:clamp(28px,4vw,100px) }
+.directory a { transition:translate .48s var(--ease),color .25s }
+.directory a:hover { translate:.5em }
+.signature-link { display:block; position:relative; padding-block:1.3vw }
+.signature-link .headline { filter:none }
+.signature-link .letter {
+  background:linear-gradient(120deg,#fff9ef 19%,#b58eff 34%,#ff8041 43%,#ffdc9d 50%,#fff9ef 58%);
+  background-size:360% 100%; background-position:100% 0;
+  background-clip:text; color:transparent;
+  transition:translate .65s var(--ease),rotate .55s var(--ease);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .signature-link .headline.seen .letter {
+    animation:lift .86s calc(var(--i) * .045s) var(--ease) backwards,
+      gild 6.8s calc(.3s + var(--i) * .108s) ease-in-out infinite;
+  }
+  .signature-link .letter:hover { translate:0 -.105em; rotate:-4deg }
+  .signature-link .letter:hover + .letter,
+  .signature-link .letter:has(+ .letter:hover) { translate:0 -.052em; rotate:-1.5deg }
+  @keyframes gild { 0% { background-position:100% 0 } 42%,100% { background-position:0 0 } }
+}
+@media(max-width:1023px) {
+  footer .invitation p { font-size:5.85vw }
+  footer .invitation .hello { font-size:1.95vw }
+  footer .email.large { font-size:6.6vw; line-height:1.14 }
+  footer .directory nav { grid-column:1/7 }
+  footer .directory > div { grid-column:7/-1 }
+}
+@media(max-width:650px) {
+  footer .invitation p { grid-column:1/-1; font-size:8.55vw; text-align:center; padding-top:3.7vh }
+  footer .invitation .hello { grid-column:1/-1; grid-row:2; width:min(76vw,340px); margin:1vh auto; font-size:clamp(16px,4.5vw,22px) }
+  footer .credits { font-size:clamp(10px,2.54vw,14px) }
+}
+@media(forced-colors:active) {
+  .signature-link .letter { color:LinkText }
 }

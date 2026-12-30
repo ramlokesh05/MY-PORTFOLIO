@@ -36,12 +36,22 @@ export function Project({ project, position, total }) {
   const [{ index, previous, direction }, setFrame] = useState({index: 0, previous: null, direction: 1})
   const [notes, setNotes] = useState(false)
   const gesture = useRef(null)
+  const stage = useRef(null)
   const track = useRef(null)
   const feature = project.features[index - 1]
   const captionId = project.id + '-caption'
   const items = ['Overview', ...project.features.map(item => item.label)]
 
+  function alignStage() {
+    const rect = stage.current.getBoundingClientRect()
+    if (Math.abs(rect.top) < 5 || rect.height > innerHeight + 5) return
+    stage.current.scrollIntoView({
+      block:'start', behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth',
+    })
+  }
+
   function select(next, sign) {
+    alignStage()
     setNotes(false)
     setFrame(frame => next === frame.index ? frame : {
       index: next, previous: frame.index, direction: sign ?? Math.sign(next - frame.index),
@@ -83,7 +93,7 @@ export function Project({ project, position, total }) {
   }
 
   return (
-    <article className="project" id={project.id} aria-label={project.title} aria-roledescription="carousel" tabIndex={-1}
+    <article ref={stage} className="project" id={project.id} aria-label={project.title} aria-roledescription="carousel" tabIndex={-1}
       style={{ '--accent': project.color, '--direction': direction }}
       onKeyDown={onKeyDown} onPointerDown={onPointerDown} onPointerUp={onPointerUp}
       onPointerCancel={() => { gesture.current = null }}>
@@ -99,7 +109,7 @@ export function Project({ project, position, total }) {
         <div className="work-links">
           {project.github && <a className="tape" href={project.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>}
           {project.live && <a className="tape" href={project.live} target="_blank" rel="noreferrer">Live site <ArrowUpRight /></a>}
-          <button className="notes-toggle" onClick={() => setNotes(!notes)} aria-expanded={notes} aria-controls={captionId}>
+          <button className="notes-toggle" onClick={() => { alignStage(); setNotes(!notes) }} aria-expanded={notes} aria-controls={captionId}>
             {notes ? 'Close' : 'Details'} <Plus />
           </button>
         </div>

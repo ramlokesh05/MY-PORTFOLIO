@@ -24,11 +24,16 @@ if(!process.argv.includes('--encode-only')){
   run('python',['scripts/domino.py',ffmpeg,...(proof?['--proof']:[])])
 }
 if(!proof){
-  const input=['-loglevel','error','-y','-threads','4','-i',movie]
+  run('python',['scripts/domino-foley.py'])
+  const master=work+'domino-master.mp4'
+  run(ffmpeg,['-loglevel','error','-y','-i',movie,'-i',work+'domino-fx.wav',
+    '-filter_complex','[0:a]volume=0.93[m];[1:a]aresample=44100[s];[m][s]amix=inputs=2:duration=first,volume=2,alimiter=limit=0.95:level=false[out]',
+    '-map','0:v','-map','[out]','-c:v','copy','-c:a','aac','-b:a','256k','-t','40','-movflags','+faststart',master])
+  const input=['-loglevel','error','-y','-threads','4','-i',master]
   run(ffmpeg,[...input,'-ss','6.64','-frames:v','1','-vf','scale=1920:1080:flags=lanczos','-q:v','2',work+'poster.jpg'])
   run(ffmpeg,[...input,'-vf','scale=1920:1080:flags=lanczos','-c:v','libx264','-pix_fmt','yuv420p','-threads','6',
     '-preset','veryfast','-crf','18','-maxrate','11M','-bufsize','18M','-movflags','+faststart','-c:a','copy',work+'domino-hd.mp4'])
-  copyFileSync(movie,'Ram-Lokesh-Showreel-4K.mp4')
+  copyFileSync(master,'Ram-Lokesh-Showreel-4K.mp4')
   copyFileSync(work+'poster.jpg','public/studio/domino.jpg')
   copyFileSync(work+'domino-hd.mp4','public/studio/showreel.mp4')
 }

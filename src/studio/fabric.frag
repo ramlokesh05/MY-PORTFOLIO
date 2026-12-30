@@ -21,7 +21,7 @@ float glow(float distance, float width) {
 void main() {
   vec2 p = gl_FragCoord.xy / size;
   p.y = 1. - p.y;
-  float t = time * .38;
+  float t = time * .68;
   // Advect a soft ridge along the recent cursor path, in screen proportions.
   vec2 aspect = size / min(size.x,size.y);
   vec2 previous = mouse;
@@ -42,7 +42,8 @@ void main() {
   vec2 delta = p - mouse;
   float push = exp(-6. * dot(delta,delta));
   p += .35 * push * delta + .13 * (mouse - .5);
-  p.y += .05 * sin(5.2 * p.x + 3. * p.y - t);
+  p.y += .085 * sin(5.2 * p.x + 3. * p.y - t);
+  p.x += .069 * sin(3.7*p.y + t*.91) + .031*cos(5.*p.x - t*1.29);
   float x = p.x;
   float y = p.y;
 
@@ -85,7 +86,9 @@ void main() {
   color = mix(color, vec3(1.,.792,.498), smoothstep(.66,1.09,value));
   color += .14 * mid * step(.86,ink);
   color -= .09 * light * step(ink,.15);
-  vec3 shadow = vec3(.035,.021,.048) + n * .073;
-  shadow += vec3(.16,.046,.218) * (ridge*.58 + side*.17) * glow(x-.56-.3*curl,.31);
+  vec3 shadow = vec3(.027,.018,.044) + n * .071;
+  shadow += vec3(.235,.081,.288) * (ridge*.74 + side*.52) * glow(x-.56-.39*curl,.43);
+  shadow += vec3(.30,.134,.052)*glow(y-.43-.38*sin(t*.74+2.9*x),.14)*(.2+.49*right+.33*side);
+  shadow += vec3(.06,.085,.20)*right*(.72+.24*curl);
   gl_FragColor = vec4(mix(color, shadow, fade), 1.);
 }

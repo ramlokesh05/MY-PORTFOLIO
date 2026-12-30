@@ -1,6 +1,6 @@
 # Film stills and motion
 
-The Forkline and DevOps photographs are generated illustrations of locations and technical environments. See [the source PNGs and prompts](../../assets/locations/README.md). Run `node scripts/artwork.mjs` to export those two galleries at 3840 × 2160, create thumbnails and refresh the contact sheet. Expense Tracker and University Management retain their existing artwork. The About section applies a warm film grade in CSS to the original profile.jpg.
+The Forkline and DevOps photographs are generated illustrations of locations and technical environments. See [the source PNGs and prompts](../../assets/locations/README.md). Run `node scripts/artwork.mjs` to export those two galleries at 3840 × 2160, create thumbnails and refresh the contact sheet. Expense Tracker and University Management retain their existing artwork. About overlays a violet, coral and gold print of the original profile.jpg. Hover or focus fades it to the original photograph.
 
 Earlier photographs from Unsplash, cropped to 3840 × 2160.
 
@@ -35,10 +35,14 @@ Earlier photographs from Unsplash, cropped to 3840 × 2160.
 
 The two reference typefaces are [Lay Grotesk Semibold](https://propagande.studio/static/fonts/LayGrotesk-Semibold-Web.woff2) and [Lay Grotesk Bold](https://propagande.studio/static/fonts/LayGrotesk-Bold-Web.woff2) from Propagande Studio. Check font usage rights before publishing.
 
-The opening eclipse uses CSS and the local RL monogram.
+The opening sequence uses a rotating wire band around the RL monogram. The band expands to uncover the live hero as the mark docks in the home link. A smaller version surrounds the footer contact button and tilts with the pointer. The lower left controls replay the opening and mute the interface sounds.
 
 ## Render Domino
 
 Install the local render tools with `npm install --no-save --prefix node_modules/.reel-tools @napi-rs/canvas @ffmpeg-installer/ffmpeg` and `python -m pip install --target node_modules/.reel-tools/renderer moderngl glcontext numpy pillow`. The renderer needs OpenGL 3.3. Run `node scripts/domino.mjs --proof` for the storyboard or `node scripts/domino.mjs` for the master, HD film and poster. Use `npm run standalone` to embed the result in the offline site.
 
 The 40-second 30 fps edit follows a single 201-piece track. The camera moves with the contact point, cranes over the 150+ tally and follows the spiral to a standing signature. The titles use individually animated Georgia and Lay glyphs. Rendering uses the Windows Georgia fonts and the supplied Piano Man Tom recording in Downloads. Set PIANO_RECORDING to the full path if the audio has moved. The edit starts three seconds earlier than the previous film and keeps its splice and tempo. The inlays use Font Awesome and Simple Icons through react-icons and a drawn Oracle mark.
+
+Eight short branches lead to larger project and certification tiles. Between them, a 42 × 14 array of half-size dominoes reveals 150+ as it falls. The camera travels along the branches and rises over the array without cutting away. The lighting pass uses a shadow map, a height field for contact shading and a reflected view of the stage. The lens pass adds depth blur and camera motion blur.
+
+The renderer exports impact times, distance, type and stereo position to cue `scripts/domino-foley.py`. That script cuts the brass recording generated with Sound in `assets/foley/brass.wav` into the two interface sounds and the film effects track. The film layers the impacts, room reflections and sweeps over the supplied piano. Run `node scripts/domino.mjs --encode-only` to remix a completed render and export the master, web copy and poster.

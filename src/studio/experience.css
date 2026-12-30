@@ -1,12 +1,13 @@
 .skill-buttons button { position: relative }
 .tools-preview.label {
   display: block; position: absolute; inset: 50% auto auto 50%;
-  translate: -50% -50%; rotate: -4deg; background: #ff723a;
+  background: #ff723a;
   color: #150919; padding: .5em .82em; white-space: nowrap;
-  opacity: 0; transform: scale(.65); transition: transform .4s var(--ease), opacity .25s;
+  opacity: 0; transform: translate(-50%, -50%) rotate(-4deg) scale(.65);
+  transition: transform .4s var(--ease), opacity .25s;
   pointer-events: none; word-spacing: .2em;
 }
-.skill-buttons button:is(:hover,:focus-visible) .tools-preview { opacity: 1; transform: scale(1) }
+.skill-buttons button:is(:hover,:focus-visible) .tools-preview { opacity: 1; transform: translate(-50%, -50%) rotate(-4deg) scale(1) }
 .skill-buttons button:is(:hover,:focus-visible) { color: #b492ff }
 @media (prefers-reduced-motion:no-preference) {
   .school-photo img {

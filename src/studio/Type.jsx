@@ -4,6 +4,14 @@ export function PrintFilters() {
   return (
     <svg aria-hidden="true" width="0" height="0" className="filters">
       <defs>
+        <filter id="dusk-print" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="saturate" values="0" />
+          <feComponentTransfer>
+            <feFuncR type="table" tableValues=".05 .13 .32 .68 .96 1"/>
+            <feFuncG type="table" tableValues=".03 .1 .14 .29 .57 .94"/>
+            <feFuncB type="table" tableValues=".15 .35 .53 .47 .35 .78"/>
+          </feComponentTransfer>
+        </filter>
         {[['ink', 5.5], ['paper', 3.1], ['fine', 1.5]].map(([id, scale]) => (
           <filter key={id} id={id} x="-5%" y="-10%" width="110%" height="120%" colorInterpolationFilters="sRGB">
             <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="21" result="grain" />
